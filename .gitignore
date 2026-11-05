@@ -1,0 +1,11 @@
+node_modules
+.env
+data/*.db*
+backup/
+.impeccable/
+docs/design.md
+docs/origin-report.md
+docs/mockup.html
+docs/submission.md
+data/record.jsonl
+data/texts.jsonl

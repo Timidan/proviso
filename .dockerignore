@@ -1,0 +1,13 @@
+.env
+.git
+backup
+node_modules
+docs/ref
+data/*.db-wal
+data/*.db-shm
+web/media/scene.png
+web/media/scene.webp
+web/media/scene-dusk.png
+.impeccable
+web/media/scene-4k.png
+web/media/scene-paper-4k.png

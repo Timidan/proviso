@@ -1,0 +1,23 @@
+services:
+  proviso:
+    build: .
+    env_file: .env
+    environment:
+      X402_PAY_TO: "0xdFd9945E82aE729deabDB0C1d57a16fb884CAD83"
+      # WATCH=0 serves pages and the API without reading Morpho or writing to the record.
+      WATCH: "${WATCH:-1}"
+    volumes:
+      - proviso_data:/app/data
+    # The pages are private: reach them over SSH with `ssh -N -L 20001:127.0.0.1:20001 luxvps`.
+    ports:
+      - "127.0.0.1:20001:8080"
+    restart: unless-stopped
+    networks:
+      - public_proxy
+
+volumes:
+  proviso_data:
+
+networks:
+  public_proxy:
+    external: true

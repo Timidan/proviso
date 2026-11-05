@@ -1,0 +1,14 @@
+{
+  "name": "proviso",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "watch": "node --env-file=.env src/watch.ts",
+    "check": "node src/rules.check.ts",
+    "serve": "node --env-file=.env src/server.ts",
+    "serve:pages": "WATCH=0 node src/server.ts"
+  },
+  "bin": {
+    "proviso": "bin/proviso.ts"
+  }
+}

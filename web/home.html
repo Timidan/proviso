@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proviso — Check a Morpho vault’s queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<style>
+.hero-copy > h1, .hero-copy > .sub { color: #fff8ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > .read-at, .hero-copy > h1, .hero-copy > .sub, .hero .search, .powered { animation: arrive 460ms cubic-bezier(.2,.7,.25,1) backwards; }
+  .hero .search { animation-delay: 195ms; }
+}
+.hero { position: relative; isolation: isolate; height: max(860px, 100svh); padding-top: 13px; color: #fff8ff; background: var(--sky); }
+.hero .top, .hero .search { color: var(--ink); }
+.scene { position: absolute; z-index: -2; inset: auto 0 0; width: 100%; height: min(100%, 56.25vw); object-fit: cover; object-position: center bottom; }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 660px; background: linear-gradient(var(--sky) 20%, rgba(63, 43, 75, .86) 48%, rgba(63, 43, 75, .5) 73%, transparent); pointer-events: none; }
+.hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 130px; background: linear-gradient(transparent, rgba(190, 211, 201, .22) 35%, #eaeeec); pointer-events: none; }
+.hero-copy { position: relative; text-align: center; padding: 47px 20px 0; }
+.read-at { display: inline-block; margin: 0; padding: 4px 12px; color: #fff8ff; background: #483450; font-size: 12px; }
+.hero h1 { margin: 18px auto 22px; font: 400 clamp(38px, 3.6vw, 55px)/1.13 var(--mono); letter-spacing: -.025em; }
+.hero h1 .line { display: block; }
+.hero h1 em { color: var(--accent); font-style: normal; }
+.sub { max-width: 665px; margin: 0 auto; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.submit { flex: 0 0 38px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: #151316; color: #fff; }
+.submit svg { width: 21px; height: 21px; }
+.results { padding-top: 68px; }
+@media (min-width: 1700px) {
+.hero-copy { padding-top: 70px; }
+}
+@media (max-width: 900px) {
+.hero { height: max(870px, 100svh); }
+.hero h1 { font-size: 38px; }
+}
+@media (max-width: 640px) {
+.hero { height: max(850px, 100svh); padding-top: 8px; }
+.scene { top: auto; height: 650px; object-position: 50% bottom; mask-image: linear-gradient(transparent, #000 20%); }
+.hero-copy { padding: 81px 16px 0; }
+.read-at { padding: 4px 10px; font-size: 12px; }
+.hero h1 { max-width: 360px; margin: 19px auto 19px; font-size: clamp(20px, 5.4vw, 32px); line-height: 1.2; letter-spacing: -.025em; }
+.sub { max-width: 350px; font-size: 14px; line-height: 1.6; }
+.submit { flex-basis: 36px; width: 36px; height: 36px; }
+.results { padding-top: 36px; }
+}
+.hero :focus-visible { outline-color: #f7d8ff; }
+.powered { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 20px; width: fit-content; max-width: 100%; margin: 15px auto 0; padding: 8px 16px; border-radius: 8px; color: #fff8ff; background: #483450; font-size: 12px; }
+.powered a { display: inline-flex; align-items: center; gap: 9px; min-height: 30px; text-decoration: none; }
+.powered a:hover { text-decoration: underline; }
+.powered img { display: block; object-fit: contain; }
+.powered .serv-logo { width: 88px; height: auto; }
+.powered .kite-logo { width: 64px; height: auto; }
+.hero:has(.live-panel:not([hidden])) { height: auto; min-height: max(860px, 100svh); padding-bottom: 36px; }
+@media (prefers-reduced-motion: no-preference) {
+.hero-copy > h1 { animation-delay: 65ms; }
+.hero-copy > .sub { animation-delay: 130ms; }
+.powered { animation-delay: 260ms; }
+.submit:active { transform: scale(.94); }
+}
+@media (max-width: 640px) {
+.hero::before { height: 650px; background: linear-gradient(var(--sky) 50%, rgba(63,43,75,.65) 78%, transparent); }
+.powered { gap: 4px 13px; padding: 8px 11px; font-size: 11px; }
+.powered .serv-logo { width: 73px; }
+.powered .kite-logo { width: 53px; }
+.powered a { gap: 7px; }
+}
+
+</style>
+</head>
+<body>
+<div class="note">{{note}}</div>
+<a class="skip" href="#queued">Skip to queued changes</a>
+  <section class="hero" id="home" aria-labelledby="headline">
+    <!-- Selected banknote engraving: original 1536x1024 sample enlarged to 3840x2560 with bounded Lanczos sharpening. No model regeneration. -->
+    <!-- Exact media/tokens/ artwork: engraved hatching, muted pigment washes and outlines, mapped to cloth perspective and folds; shared paper surface applied last. -->
+    <picture>
+      <img class="scene" src="/media/scene-engraving-1920.webp" srcset="/media/scene-engraving-960.webp 960w, /media/scene-engraving-1920.webp 1920w, /media/scene-engraving-4k.webp 3840w" sizes="(max-width: 640px) 975px, 100vw" width="3840" height="2560" fetchpriority="high" alt="An engraved, hand-tinted riverside dusk scene on off-white paper: a bank with a round vault door, a clock tower, plum blossoms and a stone bridge over teal water in golden lamplight. Eight cloth banners bear engraved USDC, EURC, vbETH, vbUSDT, cbBTC, weETH, AERO and VVV emblems.">
+    </picture>
+    {{nav}}
+    <div class="hero-copy">
+      <p class="read-at">{{readAt}}</p>
+      <h1 id="headline"><span class="line">Check a Morpho vault's queue</span><span class="line">against <em>its own words</em></span></h1>
+      <p class="sub">Proviso reads what a vault says it lends against, checks every queued collateral cap against it, and tells you before the change can take effect.</p>
+      <form class="search" role="search" action="/search">
+        <label class="sr-only" for="q">Vault name or address</label>
+        <input id="q" name="q" placeholder="Vault name or address" autocomplete="off" spellcheck="false">
+        <div class="search-bottom">
+          <div class="chips">{{chips}}</div>
+          <button class="submit" type="submit" aria-label="Check vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <!-- Official white assets, unmodified and kept in their original proportions.
+           OpenServ: https://www.openserv.ai/media-kit
+           https://framerusercontent.com/images/FaFa3gXI3TbPanfvc6jwqNXft0.svg
+           Kite: https://gokite.ai/brandkit
+           https://neo-account-profile-image-dev-test.s3.us-east-1.amazonaws.com/kite_logo/kite_logo.zip (Kite_LogoWhite.svg) -->
+      <div class="powered">
+        <span>Powered by</span>
+        <a href="https://openserv.ai" aria-label="SERV Reasoning by OpenServ"><img class="serv-logo" src="/media/openserv-white.svg" alt="OpenServ" width="864" height="207"><span>SERV Reasoning</span></a>
+        <a href="https://gokite.ai"><img class="kite-logo" src="/media/kite.svg" alt="Kite" width="114" height="46"></a>
+      </div>
+      <section class="check-run live-panel" id="live-check" aria-label="Live check" hidden></section>
+      <p class="sr-only" role="status" aria-live="polite" id="check-status"></p>
+
+    </div>
+  </section>
+  <div class="light-surface river-entry">
+  <div class="river-light" aria-hidden="true"><canvas></canvas></div>
+  <main class="wrap results">
+  {{lead}}
+
+  <div class="tbl-head" id="queued">
+    <h2 id="queued-title">Queued now</h2>
+    <span class="meta">{{queuedMeta}}</span>
+  </div>
+  <div class="tbl" role="region" aria-labelledby="queued-title" tabindex="0">
+    <table aria-describedby="result-note">
+      <thead><tr><th>Can take effect</th><th>Vault</th><th>Curator</th><th>Collateral</th><th class="num">Queued cap</th><th>Result</th><th>Stated term</th></tr></thead>
+      <tbody>
+{{rows}}
+      </tbody>
+    </table>
+  </div>
+  <p class="meta below" id="result-note">Outside means outside the stated text. A queued cap is permission to lend, not an allocation.</p>
+{{after}}
+
+  </main>
+{{footer}}
+  </div>
+<script src="/app.js" defer></script>
+</body>
+</html>
