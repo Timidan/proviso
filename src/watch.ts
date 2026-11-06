@@ -120,8 +120,10 @@ for (let i = 0; i < list.length; i += 4) {
     catch (e) { console.log(`queue unreadable | ${v.name ?? v.address} | ${(e as Error).message}`); }
   }));
 }
-// Each vault's caps as read this run, for the vault pages.
+// Each vault's caps as read this run, for the vault pages. A vault no longer read keeps none.
 db.exec('BEGIN');
+for (const c of db.prepare('SELECT DISTINCT chain, vault FROM caps').all() as { chain: number; vault: string }[])
+  if (!targets.has(vkey(c.chain, c.vault))) db.prepare('DELETE FROM caps WHERE chain=? AND vault=?').run(c.chain, c.vault);
 for (const [k, q] of queues) {
   const [chain, vault] = k.split('|');
   db.prepare('DELETE FROM caps WHERE chain=? AND vault=?').run(Number(chain), vault);
@@ -149,7 +151,7 @@ for (const { v, c } of waiting) {
     if (cats) parts.push(sha(JSON.stringify(cats.list)).slice(0, 12));
     const key = sha(parts.join('|'));
     if (db.prepare('SELECT 1 FROM verdicts WHERE key=?').get(key)) { known++; continue; }
-    const call = judge(rules, c.token, v.chainId, facts, cats?.list);
+    const call = judge(rules, v.text, c.token, v.chainId, facts, cats?.list);
     append(key, { at: new Date().toISOString(), vault: { name: v.name, address: v.address }, curator: v.curator, chain: v.chain, chainId: v.chainId,
       verdict: call.verdict, clause: call.clause, reason: call.reason, statement: say(call, c.token.symbol),
       token: c.token, tx: c.tx, functions: c.functions, caps: c.caps, validFrom: new Date(c.validAt * 1000).toISOString(),
@@ -162,6 +164,18 @@ for (const { v, c } of waiting) {
     failed.add(textHash);
     console.log(`no verdict | ${v.name} | ${c.token.symbol} | ${(e as Error).message}`);
   }
+}
+
+// 3b. Terms for every vault lending against collateral, so the pages can compare what it lends against now.
+// ponytail: at most 20 new texts a run, so the first run after a new rule version doesn't hold up the 15-minute cycle.
+let termed = 0;
+for (const v of all) {
+  if (termed >= 20) break;
+  const textHash = sha(v.text);
+  if (failed.has(textHash) || db.prepare('SELECT 1 FROM rules WHERE key=?').get(sha(`${textHash}|${RULE_VERSION}`))) continue;
+  if (![...(queues.get(vkey(v.chainId, v.address))?.caps.values() ?? [])].some(c => c.kind === 'Collateral' && Number(c.allocation) > 0)) continue;
+  try { await rulesFor(v.text, textHash); termed++; }
+  catch (e) { failed.add(textHash); console.log(`no terms | ${v.name} | ${(e as Error).message}`); }
 }
 
 // 4. What happened after the wait. Waiting is implied by the verdict; each later state is added to the record once.

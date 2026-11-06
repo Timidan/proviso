@@ -20,45 +20,65 @@ const k3Rules = checkRules(k3Raw, k3).rules;
 assert.equal(k3Rules.length, 1);
 
 // K3: AERO and VVV are outside, cbBTC is within.
-const aero = judge(k3Rules, AERO, BASE, facts);
+const aero = judge(k3Rules, k3, AERO, BASE, facts);
 assert.equal(aero.verdict, 'outside');
 assert.equal(aero.clause, 'CB-issued wrappers');
-assert.equal(judge(k3Rules, VVV, BASE, facts).verdict, 'outside');
-assert.equal(judge(k3Rules, cbBTC, BASE, facts).verdict, 'within');
+assert.equal(judge(k3Rules, k3, VVV, BASE, facts).verdict, 'outside');
+assert.equal(judge(k3Rules, k3, cbBTC, BASE, facts).verdict, 'within');
 
 // No categorical term gives no_call, even for a known token.
-assert.equal(judge(checkRules({ rules: [] }, soft).rules, AERO, BASE, facts).verdict, 'no_call');
+assert.equal(judge(checkRules({ rules: [] }, soft).rules, soft, AERO, BASE, facts).verdict, 'no_call');
 
 // An invented quote is dropped, and then there is nothing to call on.
 const invented = checkRules({ rules: [{ kind: 'issuer', issuer: 'CB', quote: 'only CB-issued wrappers' }] }, k3);
 assert.equal(invented.rules.length, 0);
 assert.equal(invented.dropped[0].why, 'quote_not_in_text');
-assert.equal(judge(invented.rules, AERO, BASE, facts).verdict, 'no_call');
+assert.equal(judge(invented.rules, k3, AERO, BASE, facts).verdict, 'no_call');
 
 // An issuer the quote does not name is dropped too.
 assert.equal(checkRules({ rules: [{ kind: 'issuer', issuer: 'Circle', quote: 'CB-issued wrappers' }] }, k3).rules.length, 0);
 
 // An unknown token gives no_call, and so does a lookalike symbol at another address.
-assert.equal(judge(k3Rules, JitoSOL, BASE, facts).verdict, 'no_call');
-assert.equal(judge(k3Rules, { address: '0x0000000000000000000000000000000000000002' }, BASE, facts).verdict, 'no_call');
+assert.equal(judge(k3Rules, k3, JitoSOL, BASE, facts).verdict, 'no_call');
+assert.equal(judge(k3Rules, k3, { address: '0x0000000000000000000000000000000000000002' }, BASE, facts).verdict, 'no_call');
 
 // Clearstar cbAssets has arguable wording: JitoSOL must not come out outside.
-const cs = judge(checkRules(clearstarRaw, clearstar).rules, JitoSOL, BASE, facts);
+const cs = judge(checkRules(clearstarRaw, clearstar).rules, clearstar, JitoSOL, BASE, facts);
 assert.equal(cs.verdict, 'no_call');
 
 // Asset-class terms are never decided without facts.
 const cls = checkRules({ rules: [{ kind: 'asset_class', asset_class: 'stablecoins', quote: 'CB-issued wrappers' }] }, k3).rules;
-assert.equal(judge(cls, AERO, BASE, facts).verdict, 'no_call');
+assert.equal(judge(cls, k3, AERO, BASE, facts).verdict, 'no_call');
 
 // With CoinGecko categories (as returned on 5 Nov 2026), a mapped class decides; a wrapper CoinGecko doesn't label as BTC is never outside.
 const btc = checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Bitcoin wrappers', quote: 'CB-issued wrappers' }] }, k3).rules;
-assert.equal(judge(btc, cbBTC, BASE, facts, ['Crypto-Backed Tokens', 'Tokenized BTC', 'Wrapped-Tokens']).verdict, 'within');
-assert.equal(judge(btc, AERO, BASE, facts, ['Decentralized Exchange (DEX)', 'Decentralized Finance (DeFi)', 'Base Ecosystem']).verdict, 'outside');
-assert.equal(judge(btc, JitoSOL, BASE, facts, ['Crypto-Backed Tokens', 'Wrapped-Tokens', 'Ethereum Ecosystem']).verdict, 'no_call');
-assert.equal(judge(btc, AERO, BASE, facts, null).verdict, 'no_call');
+assert.equal(judge(btc, k3, cbBTC, BASE, facts, ['Crypto-Backed Tokens', 'Tokenized BTC', 'Wrapped-Tokens']).verdict, 'within');
+assert.equal(judge(btc, k3, AERO, BASE, facts, ['Decentralized Exchange (DEX)', 'Decentralized Finance (DeFi)', 'Base Ecosystem']).verdict, 'outside');
+assert.equal(judge(btc, k3, JitoSOL, BASE, facts, ['Crypto-Backed Tokens', 'Wrapped-Tokens', 'Ethereum Ecosystem']).verdict, 'no_call');
+assert.equal(judge(btc, k3, AERO, BASE, facts, null).verdict, 'no_call');
+
+// A soft word joined to a term by "and" or "or" means the text allows more than the term: never outside (Steakhouse Prime, 5 Nov 2026).
+const prime = 'Steakhouse Prime Instant vault aims to optimize yields by lending USDC against blue chip crypto and real world asset RWA collateral markets depending on market conditions.';
+const rwa = (quote: string, text: string) => checkRules({ rules: [{ kind: 'asset_class', asset_class: 'real world asset RWA', quote }] }, text).rules;
+const primeCall = judge(rwa('RWA', prime), prime, cbBTC, BASE, facts);
+assert.equal(primeCall.verdict, 'no_call');
+assert.match(primeCall.reason, /soft words/);
+// A soft word that only describes the term, or something else, does not stop a call (Gauntlet USDC RWA, Sentora).
+const gauntlet = 'The Gauntlet USDC RWA is designed to optimize risk-adjusted returns by lending USDC to Real World Asset collateral markets including private credit and tokenized equities ensuring robust risk.';
+const gauntletRules = checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Real World Asset', quote: 'Real World Asset' },
+  { kind: 'asset_class', asset_class: 'private credit', quote: 'private credit' }, { kind: 'asset_class', asset_class: 'tokenized equities', quote: 'tokenized equities' }] }, gauntlet).rules;
+assert.equal(judge(gauntletRules, gauntlet, cbBTC, 1, facts).verdict, 'outside');
+const sentora = 'Sentora Vault provides superior risk-adjusted returns by lending against top-tier Bitcoin wrappers with strong risk management.';
+assert.equal(judge(checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Bitcoin wrappers', quote: 'Bitcoin wrappers' }] }, sentora).rules, sentora, cbBTC, BASE, facts).verdict, 'within');
+
+// A wrapper is within a token list that names what it holds (RockawayX Midas USDC Prime).
+const midas = 'The RockawayX Midas USDC Prime vault is the instant-liquidity layer for Midas MSL product lending USDC against prime BTC and ETH collateral';
+const midasRules = checkRules({ rules: [{ kind: 'token_list', tokens: ['BTC', 'ETH'], quote: 'BTC and ETH' }] }, midas).rules;
+assert.equal(judge(midasRules, midas, cbBTC, BASE, facts).verdict, 'within');
+assert.equal(judge(midasRules, midas, AERO, BASE, facts).verdict, 'outside');
 
 // Wording: every statement says permission, never accuses.
-for (const [c, sym] of [[aero, 'AERO'], [judge(k3Rules, cbBTC, BASE, facts), 'cbBTC'], [cs, 'JitoSOL']] as const) {
+for (const [c, sym] of [[aero, 'AERO'], [judge(k3Rules, k3, cbBTC, BASE, facts), 'cbBTC'], [cs, 'JitoSOL']] as const) {
   const s = say(c, sym);
   assert.match(s, /permission to lend, not an allocation/);
   assert.doesNotMatch(s, /breach|violation|violat|fraud/i);

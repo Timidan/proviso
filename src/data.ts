@@ -1,12 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { judge, RULE_VERSION, type Call, type Facts, type Rule } from './rules.ts';
 
 // Everything the pages show, read in one go. The database is small, so each request loads it whole.
 
 export type VaultMeta = { chain: number; address: string; name: string; curator: string; network: string; asset: string; decimals: number };
 export type CapNow = { capId: string; kind: string; token: string; tokenAddress: string; absolute: string; relative: string; allocation: string };
 export type TextVersion = { hash: string; firstSeen: string; text: string };
-export type Rules = { textHash: string; at: string; model: string; rules: { quote: string; kind: string; [k: string]: unknown }[]; dropped: unknown[]; usage: { total_tokens?: number } | null };
+export type Rules = { textHash: string; at: string; model: string; rules: Rule[]; dropped: unknown[]; usage: { total_tokens?: number } | null; current: boolean };
 export type Outcome = { hash: string; at: string; state: 'can_take_effect' | 'took_effect' | 'withdrawn'; cap: { absolute: string; relative: string; allocation: string } | null };
 export type State = 'waiting' | 'can_take_effect' | 'took_effect' | 'withdrawn';
 
@@ -33,6 +35,8 @@ export type Snapshot = {
   texts: Map<string, TextVersion[]>;                   // key: vkey(chain, address), oldest first
   rules: Map<string, Rules>;                           // key: text hash, latest extraction
   caps: Map<string, CapNow[]>;                         // key: vkey(chain, address)
+  categories: Map<string, string[]>;                   // key: chain:token address, bought by the watcher
+  facts: Facts;
   run?: { at: string; vaults: number };                // last good read
 };
 
@@ -59,15 +63,30 @@ export function load(path = 'data/proviso.db'): Snapshot {
     for (const t of db.prepare('SELECT hash, chain, vault, first_seen, text FROM texts ORDER BY first_seen').all() as any[])
       texts.set(vkey(t.chain, t.vault), [...(texts.get(vkey(t.chain, t.vault)) ?? []), { hash: t.hash, firstSeen: t.first_seen, text: t.text }]);
     const rules = new Map<string, Rules>();
-    for (const r of db.prepare('SELECT text_hash, at, model, rules, dropped, usage FROM rules ORDER BY at').all() as any[])
-      rules.set(r.text_hash, { textHash: r.text_hash, at: r.at, model: r.model, rules: JSON.parse(r.rules), dropped: JSON.parse(r.dropped ?? '[]'), usage: JSON.parse(r.usage ?? 'null') });
+    for (const r of db.prepare('SELECT key, text_hash, at, model, rules, dropped, usage FROM rules ORDER BY at').all() as any[])
+      rules.set(r.text_hash, { textHash: r.text_hash, at: r.at, model: r.model, rules: JSON.parse(r.rules), dropped: JSON.parse(r.dropped ?? '[]'), usage: JSON.parse(r.usage ?? 'null'),
+        current: r.key === createHash('sha256').update(`${r.text_hash}|${RULE_VERSION}`).digest('hex') });
     const caps = new Map<string, CapNow[]>();
     const hasCaps = db.prepare("SELECT 1 FROM sqlite_master WHERE name='caps'").get();
     if (hasCaps) for (const c of db.prepare('SELECT * FROM caps').all() as any[])
       caps.set(vkey(c.chain, c.vault), [...(caps.get(vkey(c.chain, c.vault)) ?? []), { capId: c.cap_id, kind: c.kind, token: c.token, tokenAddress: c.token_address, absolute: c.absolute, relative: c.relative, allocation: c.allocation }]);
+    const categories = new Map<string, string[]>();
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='categories'").get())
+      for (const c of db.prepare('SELECT token, categories FROM categories').all() as any[]) categories.set(c.token, JSON.parse(c.categories));
+    const facts = JSON.parse(readFileSync(path.replace(/proviso\.db$/, 'tokens.json'), 'utf8'));
     const run = db.prepare('SELECT at, vaults FROM runs ORDER BY rowid DESC LIMIT 1').get() as Snapshot['run'];
-    return { entries, results, head: entries.at(-1)?.hash ?? '', vaults, texts, rules, caps, run };
+    return { entries, results, head: entries.at(-1)?.hash ?? '', vaults, texts, rules, caps, categories, facts, run };
   } finally { db.close(); }
+}
+
+// Each collateral cap at the last read, compared with the vault's latest text the same way as a queued change.
+// It is not recorded: it changes with every read. Categories are the ones the watcher bought for queued tokens.
+export type CapResult = CapNow & Call;
+export function lentNow(s: Snapshot, chain: number, address: string): CapResult[] {
+  const key = vkey(chain, address), text = s.texts.get(key)?.at(-1), rules = text && s.rules.get(text.hash);
+  return (s.caps.get(key) ?? []).filter(c => c.kind === 'Collateral' && c.tokenAddress).map(c => ({ ...c, ...(!text ? { verdict: 'no_call', clause: '', reason: 'the vault publishes no text' }
+    : !rules?.current ? { verdict: 'no_call', clause: '', reason: 'terms not read yet' }
+    : judge(rules.rules, text.text, { address: c.tokenAddress }, chain, s.facts, s.categories.get(`${chain}:${c.tokenAddress.toLowerCase()}`))) } as CapResult));
 }
 
 // Look-alike letters folded to Latin, so "K3" finds "К3" (Cyrillic К) and the reverse.

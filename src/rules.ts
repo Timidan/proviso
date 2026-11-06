@@ -2,10 +2,11 @@ export const MODEL = 'gpt-6-luna-serv-kronos';
 // Bump when the prompt or the matching below changes. Rules are cached per text hash and version.
 // 2: stronger model, with SERV's prompt guard and a strict JSON schema on top of the Shadow Agent.
 // 3: the strict schema off. It missed the most real limits and gave unusable replies (docs/serv-evidence.md).
-export const RULE_VERSION = 3;
+// 4: same prompt. A soft word joined to a term never gives outside; the facts file gives a wrapper's class and what it holds.
+export const RULE_VERSION = 4;
 
 export type Rule = { quote: string; kind: 'issuer' | 'token_list' | 'asset_class'; issuer?: string; tokens?: string[]; asset_class?: string };
-export type Facts = { issuers: Record<string, string[]>; tokens: Record<string, { symbol: string; issuer: string }>;
+export type Facts = { issuers: Record<string, string[]>; tokens: Record<string, { symbol: string; issuer: string; underlying?: string; class?: string }>;
   classes: Record<string, { aliases: string[]; categories: string[] }>; unsure: string[] };
 export type Call = { verdict: 'outside' | 'within' | 'no_call'; clause: string; reason: string };
 
@@ -77,13 +78,15 @@ export function checkRules(raw: unknown, text: string): { rules: Rule[]; dropped
   return { rules, dropped };
 }
 
-// Issuer and token-list terms need the token in the facts file. Asset-class terms need the token's CoinGecko categories
-// and a class in the facts file whose alias equals the quoted class.
+// Issuer and token-list terms need the token in the facts file. Asset-class terms need a class in the facts file whose alias equals
+// the quoted class, and either the token's class in the facts file or its CoinGecko categories.
 function test(r: Rule, tok: Facts['tokens'][string] | undefined, facts: Facts, categories?: string[] | null): 'within' | 'outside' | 'unknown' {
   if (r.kind === 'asset_class') {
-    const cls = Object.values(facts.classes).find(c => c.aliases.some(a => squash(a) === squash(r.asset_class!)));
-    if (!cls || !categories?.length) return 'unknown';
-    if (categories.some(c => cls.categories.includes(c))) return 'within';
+    const id = Object.keys(facts.classes).find(k => facts.classes[k].aliases.some(a => squash(a) === squash(r.asset_class!)));
+    if (!id) return 'unknown';
+    if (tok?.class) return tok.class === id ? 'within' : 'outside';
+    if (!categories?.length) return 'unknown';
+    if (categories.some(c => facts.classes[id].categories.includes(c))) return 'within';
     // CoinGecko does not say what a wrapped, bridged or staked token holds, so those labels never give outside.
     return categories.some(c => facts.unsure.includes(c) || c.startsWith('Bridged')) ? 'unknown' : 'outside';
   }
@@ -92,19 +95,34 @@ function test(r: Rule, tok: Facts['tokens'][string] | undefined, facts: Facts, c
     const id = Object.keys(facts.issuers).find(k => facts.issuers[k].some(a => squash(a) === squash(r.issuer!)));
     return !id ? 'unknown' : tok.issuer === id ? 'within' : 'outside';
   }
-  return r.tokens!.some(s => squash(s) === squash(tok.symbol)) ? 'within' : 'outside';
+  // A wrapper is within a list that names what it holds: cbBTC is within "BTC and ETH".
+  return r.tokens!.some(s => [tok.symbol, tok.underlying].some(x => x && squash(s) === squash(x))) ? 'within' : 'outside';
+}
+
+// "blue chip crypto and RWA", "LP tokens with a cautious approach or other blue chip collaterals": a soft word joined to a term by
+// "and" or "or" means the text also allows collateral it names only in soft words, so that term never gives outside.
+// ponytail: fixed windows around the quote; a soft word further from the "and" isn't caught. Widen if a text slips through.
+const SOFT = '(?:low[- ]risk|conservative|blue[- ]?chip|institutional|high[- ]quality|top[- ]tier|large[- ](?:market[- ])?cap)';
+const JOIN = '\\b(?:and|or)\\b';
+const softInside = new RegExp(`${SOFT}[^,.;]{0,40}${JOIN}|${JOIN}\\s+(?:other\\s+)?${SOFT}`, 'i');
+const softBefore = new RegExp(`${SOFT}[^,.;]{0,40}${JOIN}[^,.;]{0,30}$`, 'i');
+const softAfter = new RegExp(`^[^.;]{0,60}${JOIN}\\s+(?:other\\s+)?${SOFT}`, 'i');
+function softAlternative(quote: string, text: string): boolean {
+  const i = text.indexOf(quote);
+  return i < 0 || softInside.test(quote) || softBefore.test(text.slice(0, i)) || softAfter.test(text.slice(i + quote.length));
 }
 
 // Several rules are read as alternatives: one hit is within, outside needs every rule to say outside, anything else is no_call.
-export function judge(rules: Rule[], token: { address: string }, chainId: number, facts: Facts, categories?: string[] | null): Call {
+export function judge(rules: Rule[], text: string, token: { address: string }, chainId: number, facts: Facts, categories?: string[] | null): Call {
   if (!rules.length) return { verdict: 'no_call', clause: '', reason: 'no categorical term in the text' };
   const tok = facts.tokens[`${chainId}:${token.address.toLowerCase()}`];
-  const results = rules.map(r => ({ r, t: test(r, tok, facts, categories) }));
-  const quotes = (want: string) => [...new Set(results.filter(x => x.t === want).map(x => x.r.quote))].join(' | ');
+  const results = rules.map(r => { const t = test(r, tok, facts, categories); return { r, t: t === 'outside' && softAlternative(r.quote, text) ? 'soft' : t }; });
+  const quotes = (...want: string[]) => [...new Set(results.filter(x => want.includes(x.t)).map(x => x.r.quote))].join(' | ');
   if (results.some(x => x.t === 'within')) return { verdict: 'within', clause: quotes('within'), reason: 'token matches a quoted term' };
   if (results.every(x => x.t === 'outside')) return { verdict: 'outside', clause: quotes('outside'), reason: 'token does not match any quoted term' };
-  const why = !tok && !categories?.length ? 'token not in the facts file' : 'a quoted term cannot be tested against the facts file';
-  return { verdict: 'no_call', clause: quotes('unknown'), reason: why };
+  const why = results.some(x => x.t === 'soft') ? 'the text also allows collateral it describes only in soft words'
+    : !tok && !categories?.length ? 'token not in the facts file' : 'a quoted term cannot be tested against the facts file';
+  return { verdict: 'no_call', clause: quotes('unknown', 'soft'), reason: why };
 }
 
 export function say(c: Call, symbol: string): string {

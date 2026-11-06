@@ -17,7 +17,7 @@ A queued cap is permission to lend, not an allocation. Every result says so.
 
 ## Who pays
 
-Agents that move money into vaults pay $0.02 a check, in USDC on Base over x402, at `POST https://proviso-api.timidan.xyz/api/check`. Reading the record is free.
+Agents that move money into vaults pay $0.02 a check over x402, for the queued changes and what the vault lends against now, in USDC on Base or USDC.e on the Kite chain, at `POST https://proviso-api.timidan.xyz/api/check` (also `/v1/check`, the path Kite's service catalog uses). Reading the record is free.
 
 No outside agent has paid for a check yet. Kite Passport agents can't pay it until Kite lists the host in its catalog, which Kite says takes a pull request. Any other x402 client can pay today.
 
@@ -52,6 +52,7 @@ Every 15 minutes the watcher:
 5. Compares the queued token with the terms. Issuers and token lists use `data/tokens.json`, facts keyed by chain and address. Asset classes use the token's CoinGecko categories: GeckoTerminal's free API gives the token's CoinGecko id, and the categories are bought through Kite Passport, once per token.
 6. Appends the result to a hash-linked record. Each entry holds the vault, curator, quoted term, token, transaction, the time the change can take effect, the text hash, rule version, model, and the previous entry's hash.
 7. Follows each recorded change after its wait: whether it can take effect, took effect or was withdrawn, with the cap and the amount lent at that moment.
+8. Compares every collateral each vault lends against now with the same terms. The vault page, the home page and the paid check show it; it changes with every read and is not recorded.
 
 A change recorded again, under a new rule version, facts file or category purchase, shows only its newest result. Older ones stay in the record.
 
@@ -65,9 +66,10 @@ A change recorded again, under a new rule version, facts file or category purcha
 
 - Morpho Vault V2 only, and only collateral cap increases. Timelock, gate, adapter and penalty changes are ignored.
 - A change first seen after its wait ended gets no result. Changes recorded in time keep being followed.
+- A term joined to soft words by "and" or "or", as in "blue chip crypto and RWA", never gives Outside: the text also allows collateral it names only in soft words. The check looks a few words either side of the quote.
 - Asset classes decide only when `data/tokens.json` maps them: Bitcoin wrappers, liquid staking tokens, real-world assets and yield-bearing stablecoins. "Staked ETH" isn't mapped, because CoinGecko's staking categories don't say which asset is staked.
 - A wrapped, bridged or staked token is never outside a class on its categories alone, since CoinGecko doesn't say what it holds. A token CoinGecko doesn't list gives No call.
-- The issuer and token facts are small: Coinbase wrappers, the two tokens called AERO, and VVV. K3's AERO at `0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee` is listed by CoinGecko as Aero, not Aerodrome Finance's AERO at `0x940181a94A35A4569E4529A3CDfB74e38FD98631`.
+- The issuer and token facts are small: Coinbase wrappers, the two tokens called AERO, and VVV. cbBTC and cbETH also say what they hold, so cbBTC is outside an RWA term and within a list that names BTC. K3's AERO at `0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee` is listed by CoinGecko as Aero, not Aerodrome Finance's AERO at `0x940181a94A35A4569E4529A3CDfB74e38FD98631`.
 - Matching uses the token's address. The right symbol at another address gives No call.
 - The model can read the same text differently on another run. Stored terms don't change; a new rule version reads again. The current setting takes a non-limit as a term more often than the strict-schema setting did. Outside still needs every quoted term to agree, and an unmapped class never decides.
 - Texts are pinned from the first read. A curator can change a text later; old results stay.

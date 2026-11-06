@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { load, search, vkey, type Result } from './data.ts';
+import { load, search, vkey, lentNow, type Result } from './data.ts';
 import type { LiveCheck } from './check.ts';
 
 // Proviso as an MCP server over Streamable HTTP at /mcp: JSON-RPC requests in, JSON responses out, no session.
@@ -49,7 +49,7 @@ async function call(name: string, args: any, liveCheck: (address: string, chainI
     const current = versions.at(-1);
     const results = snap.results.filter(r => vkey(r.chainId, r.vault.address) === key);
     return { tracked: true, vault: meta, statedText: current?.text ?? null, textHash: current?.hash ?? null, terms: current ? snap.rules.get(current.hash)?.rules ?? null : null,
-      queued: results.filter(r => !r.superseded && (r.state === 'waiting' || r.state === 'can_take_effect')).map(brief), capsNow: snap.caps.get(key) ?? [],
+      queued: results.filter(r => !r.superseded && (r.state === 'waiting' || r.state === 'can_take_effect')).map(brief), capsNow: lentNow(snap, meta.chain, meta.address),
       history: results.map(r => ({ ...brief(r), outcomes: r.outcomes })), textVersions: versions.map(v => ({ hash: v.hash, firstSeen: v.firstSeen })), note: PERMISSION };
   }
   if (name === 'check_result') {
