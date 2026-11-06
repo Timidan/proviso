@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS texts(hash TEXT, chain INT, vault TEXT, first_seen TE
 CREATE TABLE IF NOT EXISTS rules(key TEXT PRIMARY KEY, text_hash TEXT, at TEXT, model TEXT, rules TEXT, dropped TEXT, usage TEXT);
 CREATE TABLE IF NOT EXISTS verdicts(hash TEXT PRIMARY KEY, prev TEXT, key TEXT UNIQUE, at TEXT, entry TEXT);
 CREATE TABLE IF NOT EXISTS outcomes(verdict TEXT PRIMARY KEY, cap_id TEXT, state TEXT, checked TEXT, cap TEXT);
-CREATE TABLE IF NOT EXISTS categories(token TEXT PRIMARY KEY, coin_id TEXT, categories TEXT, at TEXT, payments TEXT);`);
+CREATE TABLE IF NOT EXISTS categories(token TEXT PRIMARY KEY, coin_id TEXT, categories TEXT, at TEXT, payments TEXT, coin TEXT);`);
+// The bought CoinGecko reply is kept whole (homepage included) so the issuer-page step doesn't buy it again.
+try { db.exec('ALTER TABLE categories ADD COLUMN coin TEXT'); } catch { /* already there */ }
 
 // Append one entry to the hash-linked record, after the current head.
 function append(key: string, fields: { at: string; [k: string]: unknown }) {
@@ -83,7 +85,8 @@ async function categoriesFor(chainId: number, address: string): Promise<Categori
     const coinId: string | null = r.ok ? (await r.json() as any).data?.attributes?.coingecko_coin_id ?? null : null;
     const coin = coinId ? pay(`https://coingecko.use.x402atlas.com/coin?id=${encodeURIComponent(coinId)}`) : null;
     const c: Categories = { coinId, list: coin?.body.categories ?? [], at: new Date().toISOString(), payments: coin ? [coin.payment] : [] };
-    db.prepare('INSERT INTO categories VALUES(?,?,?,?,?)').run(token, c.coinId, JSON.stringify(c.list), c.at, JSON.stringify(c.payments));
+    db.prepare('INSERT INTO categories(token, coin_id, categories, at, payments, coin) VALUES(?,?,?,?,?,?)')
+      .run(token, c.coinId, JSON.stringify(c.list), c.at, JSON.stringify(c.payments), coin ? JSON.stringify(coin.body) : null);
     if (coin) bought++;
     console.log(`categories | ${token} | ${coinId ?? 'not on CoinGecko, nothing bought'} | ${c.list.join(', ')} | paid ${JSON.stringify(c.payments)}`);
     return c;
@@ -176,6 +179,24 @@ for (const v of all) {
   if (![...(queues.get(vkey(v.chainId, v.address))?.caps.values() ?? [])].some(c => c.kind === 'Collateral' && Number(c.allocation) > 0)) continue;
   try { await rulesFor(v.text, textHash); termed++; }
   catch (e) { failed.add(textHash); console.log(`no terms | ${v.name} | ${(e as Error).message}`); }
+}
+
+// 3c. Categories for collateral a vault lends against now, when its text names an asset class and the facts file doesn't give the
+// token's class. Bought once per token, like a queued token's.
+// ponytail: at most 20 lookups a run, so the first runs work through the backlog (about 80 tokens) a few minutes at a time.
+let looked = 0;
+for (const v of all) {
+  if (looked >= 20) break;
+  const row = db.prepare('SELECT rules FROM rules WHERE key=?').get(sha(`${sha(v.text)}|${RULE_VERSION}`)) as { rules: string } | undefined;
+  if (!GECKO_NETWORK[v.chainId] || !row || !(JSON.parse(row.rules) as Rule[]).some(r => r.kind === 'asset_class')) continue;
+  for (const c of queues.get(vkey(v.chainId, v.address))?.caps.values() ?? []) {
+    const token = c.token?.address?.toLowerCase();
+    if (c.kind !== 'Collateral' || !(Number(c.allocation) > 0) || !token || facts.tokens[`${v.chainId}:${token}`]?.class) continue;
+    if (db.prepare('SELECT 1 FROM categories WHERE token=?').get(`${v.chainId}:${token}`) || looked >= 20) continue;
+    looked++;
+    await categoriesFor(v.chainId, token);
+    await new Promise(r => setTimeout(r, 6000)); // GeckoTerminal's free API answered 429 to half the lookups at 3 s apart
+  }
 }
 
 // 4. What happened after the wait. Waiting is implied by the verdict; each later state is added to the record once.

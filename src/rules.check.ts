@@ -73,6 +73,9 @@ assert.deepEqual([gauntletCall.verdict, gauntletCall.clause], ['outside', 'Real 
 assert.match(judge(gauntletRules.slice(1), gauntlet, cbBTC, 1, facts).reason, /only as examples/);
 const kpk = 'The vault provides exposure to low-risk USDC yield with a stricter mandate than KPK USDC Prime - including Tier A markets only.';
 assert.equal(judge(checkRules({ rules: [{ kind: 'token_list', tokens: ['Tier A'], quote: 'Tier A markets only' }] }, kpk).rules, kpk, AERO, BASE, facts).verdict, 'outside');
+// Categories alone never give outside a real-world-asset term: CoinGecko files reUSD, tokenized reinsurance, as a stablecoin.
+const reUSD = { address: '0x5086bf358635B81D8C47C66d1C8b9E567Db70c72' };
+assert.equal(judge(gauntletRules.slice(0, 1), gauntlet, reUSD, 1, facts, ['Stablecoins', 'Yield-Bearing Stablecoin', 'Ethereum Ecosystem']).verdict, 'no_call');
 const sentora = 'Sentora Vault provides superior risk-adjusted returns by lending against top-tier Bitcoin wrappers with strong risk management.';
 assert.equal(judge(checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Bitcoin wrappers', quote: 'Bitcoin wrappers' }] }, sentora).rules, sentora, cbBTC, BASE, facts).verdict, 'within');
 

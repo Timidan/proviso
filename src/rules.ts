@@ -3,7 +3,8 @@ export const MODEL = 'gpt-6-luna-serv-kronos';
 // 2: stronger model, with SERV's prompt guard and a strict JSON schema on top of the Shadow Agent.
 // 3: the strict schema off. It missed the most real limits and gave unusable replies (docs/serv-evidence.md).
 // 4: same prompt. A soft word joined to a term never gives outside; the facts file gives a wrapper's class and what it holds.
-// From 6 Nov a term given as an example never gives outside either. No recorded result changed, so the version stays 4.
+// From 6 Nov a term given as an example never gives outside either, nor do categories alone against a real-world-asset term.
+// No recorded result changed, so the version stays 4.
 export const RULE_VERSION = 4;
 
 export type Rule = { quote: string; kind: 'issuer' | 'token_list' | 'asset_class'; issuer?: string; tokens?: string[]; asset_class?: string };
@@ -88,6 +89,9 @@ function test(r: Rule, tok: Facts['tokens'][string] | undefined, facts: Facts, c
     if (tok?.class) return tok.class === id ? 'within' : 'outside';
     if (!categories?.length) return 'unknown';
     if (categories.some(c => facts.classes[id].categories.includes(c))) return 'within';
+    // CoinGecko doesn't file every tokenized real-world asset as one (reUSD, tokenized reinsurance, is filed as a stablecoin),
+    // so categories alone never put a token outside a real-world-asset term. The facts file still can, as with cbBTC.
+    if (id === 'rwa') return 'unknown';
     // CoinGecko does not say what a wrapped, bridged or staked token holds, so those labels never give outside.
     return categories.some(c => facts.unsure.includes(c) || c.startsWith('Bridged')) ? 'unknown' : 'outside';
   }
