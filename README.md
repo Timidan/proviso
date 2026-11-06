@@ -27,7 +27,7 @@ No outside agent has paid for a check yet. Kite Passport agents can't pay it unt
 |---|---|---|
 | SERV Reasoning | `gpt-6-luna-serv-kronos` with Shadow Agent and the prompt guard pulls the terms out of each vault text. Code checks every quote. | Not more accurate than the model alone, but more repeatable: on the 54 texts where settings disagreed, the same text gave the same decision 83% of the time, against 61%. The guard blocked 13 of 18 planted instructions. [docs/serv-evidence.md](docs/serv-evidence.md) |
 | Kite Passport | The watcher buys a token's CoinGecko categories from x402atlas, a seller in Kite's catalog, for $0.005, in a spending session capped at $1. | First purchase the watcher made itself: kBTC on 5 Nov, Base tx `0xc61b9d5e1c055c5670e7f698b977fffa5a3f37f05ad726ad1722922a21d20230`, recorded with the check it informed. |
-| x402 | The paid check, settled through the Pieverse facilitator. A check that fails costs nothing. | The 402 terms are live at the URL above. |
+| x402 | The paid check, settled through the Pieverse facilitator. A check that fails costs nothing. | First paid check on 6 Nov, which we paid ourselves: $0.02 USDC on Base, answered in 5.5 s, Base tx `0x523b36a7313ab17f79862db39944ff02ace7c5129b4971e22b8943621837cbb9`. |
 
 ## Try it
 
