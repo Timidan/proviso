@@ -3,6 +3,7 @@ export const MODEL = 'gpt-6-luna-serv-kronos';
 // 2: stronger model, with SERV's prompt guard and a strict JSON schema on top of the Shadow Agent.
 // 3: the strict schema off. It missed the most real limits and gave unusable replies (docs/serv-evidence.md).
 // 4: same prompt. A soft word joined to a term never gives outside; the facts file gives a wrapper's class and what it holds.
+// From 6 Nov a term given as an example never gives outside either. No recorded result changed, so the version stays 4.
 export const RULE_VERSION = 4;
 
 export type Rule = { quote: string; kind: 'issuer' | 'token_list' | 'asset_class'; issuer?: string; tokens?: string[]; asset_class?: string };
@@ -112,17 +113,34 @@ function softAlternative(quote: string, text: string): boolean {
   return i < 0 || softInside.test(quote) || softBefore.test(text.slice(0, i)) || softAfter.test(text.slice(i + quote.length));
 }
 
+// "Real World Asset collateral markets including private credit and tokenized equities": a term given as an example is not a limit.
+// It can make a token within, but never outside, and it doesn't block the limit it illustrates.
+// ponytail: looks back up to 60 characters in the same sentence, so "including ETH, while collateral must be X" also counts X as an
+// example. That errs towards No call, never towards outside.
+const exampleBefore = /\b(?:including|such as|e\.g\.|for (?:example|instance))(?![^.;:]*\b(?:only|exclusively|solely)\b)[^.;:]{0,60}$/i;
+// "a stricter mandate - including Tier A markets only" is a limit: "only" in or right after the quote overrides "including".
+const limitWord = /\b(?:only|exclusively|solely)\b/i;
+const isExample = (quote: string, text: string) => {
+  const i = text.indexOf(quote);
+  return i >= 0 && exampleBefore.test(text.slice(0, i)) && !limitWord.test(quote) && !limitWord.test(text.slice(i + quote.length, i + quote.length + 12));
+};
+
 // Several rules are read as alternatives: one hit is within, outside needs every rule to say outside, anything else is no_call.
 export function judge(rules: Rule[], text: string, token: { address: string }, chainId: number, facts: Facts, categories?: string[] | null): Call {
   if (!rules.length) return { verdict: 'no_call', clause: '', reason: 'no categorical term in the text' };
   const tok = facts.tokens[`${chainId}:${token.address.toLowerCase()}`];
-  const results = rules.map(r => { const t = test(r, tok, facts, categories); return { r, t: t === 'outside' && softAlternative(r.quote, text) ? 'soft' : t }; });
+  const results = rules.map(r => {
+    const t = test(r, tok, facts, categories);
+    return { r, t: t !== 'within' && isExample(r.quote, text) ? 'example' : t === 'outside' && softAlternative(r.quote, text) ? 'soft' : t };
+  });
   const quotes = (...want: string[]) => [...new Set(results.filter(x => want.includes(x.t)).map(x => x.r.quote))].join(' | ');
   if (results.some(x => x.t === 'within')) return { verdict: 'within', clause: quotes('within'), reason: 'token matches a quoted term' };
-  if (results.every(x => x.t === 'outside')) return { verdict: 'outside', clause: quotes('outside'), reason: 'token does not match any quoted term' };
+  const limits = results.filter(x => x.t !== 'example');
+  if (limits.length && limits.every(x => x.t === 'outside')) return { verdict: 'outside', clause: quotes('outside'), reason: 'token does not match any quoted term' };
   const why = results.some(x => x.t === 'soft') ? 'the text also allows collateral it describes only in soft words'
+    : !limits.length ? 'the text gives its terms only as examples, not limits'
     : !tok && !categories?.length ? 'token not in the facts file' : 'a quoted term cannot be tested against the facts file';
-  return { verdict: 'no_call', clause: quotes('unknown', 'soft'), reason: why };
+  return { verdict: 'no_call', clause: quotes('unknown', 'soft', 'example'), reason: why };
 }
 
 export function say(c: Call, symbol: string): string {

@@ -67,6 +67,7 @@ A change recorded again, under a new rule version, facts file or category purcha
 - Morpho Vault V2 only, and only collateral cap increases. Timelock, gate, adapter and penalty changes are ignored.
 - A change first seen after its wait ended gets no result. Changes recorded in time keep being followed.
 - A term joined to soft words by "and" or "or", as in "blue chip crypto and RWA", never gives Outside: the text also allows collateral it names only in soft words. The check looks a few words either side of the quote.
+- A term the text gives as an example, after "including", "such as" or "e.g.", never gives Outside, unless "only" or "exclusively" makes it a limit. It can still give Within.
 - Asset classes decide only when `data/tokens.json` maps them: Bitcoin wrappers, liquid staking tokens, real-world assets and yield-bearing stablecoins. "Staked ETH" isn't mapped, because CoinGecko's staking categories don't say which asset is staked.
 - A wrapped, bridged or staked token is never outside a class on its categories alone, since CoinGecko doesn't say what it holds. A token CoinGecko doesn't list gives No call.
 - The issuer and token facts are small: Coinbase wrappers, the two tokens called AERO, and VVV. cbBTC and cbETH also say what they hold, so cbBTC is outside an RWA term and within a list that names BTC. K3's AERO at `0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee` is listed by CoinGecko as Aero, not Aerodrome Finance's AERO at `0x940181a94A35A4569E4529A3CDfB74e38FD98631`.

@@ -67,7 +67,12 @@ assert.match(primeCall.reason, /soft words/);
 const gauntlet = 'The Gauntlet USDC RWA is designed to optimize risk-adjusted returns by lending USDC to Real World Asset collateral markets including private credit and tokenized equities ensuring robust risk.';
 const gauntletRules = checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Real World Asset', quote: 'Real World Asset' },
   { kind: 'asset_class', asset_class: 'private credit', quote: 'private credit' }, { kind: 'asset_class', asset_class: 'tokenized equities', quote: 'tokenized equities' }] }, gauntlet).rules;
-assert.equal(judge(gauntletRules, gauntlet, cbBTC, 1, facts).verdict, 'outside');
+const gauntletCall = judge(gauntletRules, gauntlet, cbBTC, 1, facts);
+assert.deepEqual([gauntletCall.verdict, gauntletCall.clause], ['outside', 'Real World Asset']);
+// Terms given only as examples, after "including", never give outside (the 6 Nov reading of Gauntlet USDC RWA).
+assert.match(judge(gauntletRules.slice(1), gauntlet, cbBTC, 1, facts).reason, /only as examples/);
+const kpk = 'The vault provides exposure to low-risk USDC yield with a stricter mandate than KPK USDC Prime - including Tier A markets only.';
+assert.equal(judge(checkRules({ rules: [{ kind: 'token_list', tokens: ['Tier A'], quote: 'Tier A markets only' }] }, kpk).rules, kpk, AERO, BASE, facts).verdict, 'outside');
 const sentora = 'Sentora Vault provides superior risk-adjusted returns by lending against top-tier Bitcoin wrappers with strong risk management.';
 assert.equal(judge(checkRules({ rules: [{ kind: 'asset_class', asset_class: 'Bitcoin wrappers', quote: 'Bitcoin wrappers' }] }, sentora).rules, sentora, cbBTC, BASE, facts).verdict, 'within');
 
