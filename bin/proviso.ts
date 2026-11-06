@@ -18,7 +18,7 @@ const USAGE = `proviso: check what a Morpho vault has queued against what it say
   proviso vault <address> [--chain base|ethereum|katana]
   proviso result <hash>               one recorded result and what happened after the wait
   proviso check <address> [--chain]   check a vault live, step by step (free, one run per vault per minute)
-  proviso pay <address> [--chain]     show the x402 terms for the paid check ($0.02 USDC on Base)
+  proviso pay <address> [--chain]     show the x402 terms for the paid check ($0.02, Base or Kite chain)
   proviso verify [file or url]        check every hash and link in the history
 
   --json prints the raw response. Server: ${BASE} (set PROVISO_URL to change).`;
@@ -62,8 +62,8 @@ async function main() {
     const body = await r.json() as any;
     if (json) return console.log(JSON.stringify(body, null, 2));
     if (r.status !== 402) return console.log(`${r.status}: ${body.error ?? JSON.stringify(body)}`);
-    const a = body.accepts[0];
-    return console.log(`Payment required: ${Number(a.amount) / 1e6} USDC on ${a.network} to ${a.payTo}, x402 v${body.x402Version}.\nPay with an x402 client such as a Kite Passport session, then resend with the PAYMENT-SIGNATURE header.`);
+    const terms = body.accepts.map((a: any) => `  ${a.extra.name} on ${a.network}: ${a.amount} base units to ${a.payTo}`).join('\n');
+    return console.log(`Payment required, $0.02, x402 v${body.x402Version}. Pay any one of:\n${terms}\nPay with an x402 client such as a Kite Passport session, then resend with the PAYMENT-SIGNATURE header.`);
   }
   const data = command === 'queued' ? await tool('queued_now')
     : command === 'search' ? await tool('search_vaults', { query: target ?? '' })
