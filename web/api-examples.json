@@ -1,0 +1,140 @@
+{
+  "note": "Real replies, kept as examples for the /api page. 402 and 200 captured 7 Nov 2026 for RockawayX USPC ecosystem vault; the payment response is the first settled check, 6 Nov 2026. The 400 reply was captured too; 404, 502 and 503 are the exact bodies src/api.ts sends (502 with an example reason).",
+  "required": {
+    "x402Version": 2,
+    "error": "Payment required: $0.02 in USDC on Base or USDC.e on the Kite chain.",
+    "resource": {
+      "url": "https://proviso-api.timidan.xyz/api/check",
+      "mimeType": "application/json",
+      "description": "Proviso: one Morpho vault checked live, its queued collateral against its own stated text"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "amount": "20000",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "payTo": "0xdFd9945E82aE729deabDB0C1d57a16fb884CAD83",
+        "maxTimeoutSeconds": 120,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      },
+      {
+        "scheme": "exact",
+        "network": "eip155:2366",
+        "amount": "20000",
+        "asset": "0x7aB6f3ed87C42eF0aDb67Ed95090f8bF5240149e",
+        "payTo": "0xdFd9945E82aE729deabDB0C1d57a16fb884CAD83",
+        "maxTimeoutSeconds": 120,
+        "extra": {
+          "name": "Bridged USDC (Kite AI)",
+          "version": "2"
+        }
+      },
+      {
+        "scheme": "exact",
+        "network": "eip155:2368",
+        "amount": "20000000000000000",
+        "asset": "0x38129cf4CE5E183eFF248F42A7D345Bb1B47621A",
+        "payTo": "0xdFd9945E82aE729deabDB0C1d57a16fb884CAD83",
+        "maxTimeoutSeconds": 120,
+        "extra": {
+          "name": "pieUSD",
+          "version": "1"
+        }
+      }
+    ]
+  },
+  "reply": {
+    "at": "2026-11-07T00:27:46.822Z",
+    "vault": {
+      "name": "RockawayX USPC ecosystem vault",
+      "address": "0x195B3a57dd0480534c84A5607a52a92304fA81f2",
+      "chainId": 1,
+      "chain": "Ethereum",
+      "curator": "RockawayX",
+      "asset": {
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "text": "The RockawayX USPC vault allows users to earn interest on USDC by lending against USPC collateral on Morpho. USPC is the ERC-4626 wrapper for iUSPC a tokenized structured note issued by Shift Capital."
+    },
+    "textHash": "e7657a4deef07a8d1fa3e4a15f696d738afcb3e5ac4dd95d18104b0d62426cff",
+    "pinnedAt": "2026-11-02T23:18:03.495Z",
+    "model": "gpt-6-luna-serv-kronos",
+    "ruleVersion": 4,
+    "steps": [
+      {
+        "label": "Read the text and the queue from Morpho",
+        "by": "Code",
+        "detail": "0 collateral cap increases queued"
+      },
+      {
+        "label": "Pinned the text",
+        "by": "Code",
+        "detail": "Unchanged since 2026-11-02 23:18 UTC, sha256 e7657a4deef0"
+      },
+      {
+        "label": "Pulled out the terms",
+        "by": "SERV",
+        "detail": "1 term from stored terms, no model call"
+      },
+      {
+        "label": "Checked every quote is in the text",
+        "by": "Code",
+        "detail": "“USPC collateral” found word for word"
+      },
+      {
+        "label": "Compared what it lends against now",
+        "by": "Code",
+        "detail": "2 collateral tokens with money lent: 1 outside, 0 within, 1 no call"
+      }
+    ],
+    "results": [],
+    "lent": [
+      {
+        "verdict": "outside",
+        "clause": "USPC collateral",
+        "reason": "token does not match any quoted term",
+        "token": {
+          "symbol": "cbBTC",
+          "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"
+        },
+        "allocation": "112467947297"
+      },
+      {
+        "verdict": "no_call",
+        "clause": "USPC collateral",
+        "reason": "token not in the facts file",
+        "token": {
+          "symbol": "USPC",
+          "address": "0xbF4e3fbE8B60062A00C7a6B1D97d0d49c2971A19"
+        },
+        "allocation": "10854127897186"
+      }
+    ],
+    "modelCalls": 0
+  },
+  "settled": {
+    "success": true,
+    "transaction": "0x523b36a7313ab17f79862db39944ff02ace7c5129b4971e22b8943621837cbb9",
+    "network": "eip155:8453",
+    "payer": "0x5A8b9A393E3973A2Ff487DBc3d8dC0E90A8ce239"
+  },
+  "errors": {
+    "400": {
+      "error": "chainId must be 1, 8453 or 747474, and vault a 0x address."
+    },
+    "404": {
+      "error": "No Morpho Vault V2 at this address on this chain. No payment was taken."
+    },
+    "502": {
+      "error": "The check failed, so no payment was taken: Morpho 502"
+    },
+    "503": {
+      "error": "Payments are not set up on this server yet."
+    }
+  }
+}

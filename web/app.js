@@ -256,3 +256,39 @@ riverLight();
 reduced.addEventListener('change', () => {
   if (!reduced.matches && !document.querySelector('.river-light canvas.is-ready')) riverLight();
 }, { once: true });
+
+// Copy buttons on code panels copy the panel that is showing. The button's word confirms the copy.
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-copy]');
+  if (!button || !navigator.clipboard) return;
+  const scope = button.closest('.code-panel');
+  const pre = scope.querySelector('[role="tabpanel"]:not([hidden]) pre') ?? scope.querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    button.textContent = 'Copied';
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  });
+});
+
+// Tabs: click or arrow keys pick a tab; its panel shows and the others hide.
+function selectTab(tab) {
+  const list = tab.closest('[role="tablist"]'), group = tab.closest('[data-tabs]');
+  for (const t of list.querySelectorAll('[role="tab"]')) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    group.querySelector('#' + t.getAttribute('aria-controls')).hidden = !on;
+  }
+}
+document.addEventListener('click', event => {
+  const tab = event.target.closest('[role="tab"]');
+  if (tab) selectTab(tab);
+});
+document.addEventListener('keydown', event => {
+  const tab = event.target.closest('[role="tab"]');
+  if (!tab || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  const all = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+  const next = all[(all.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+  selectTab(next);
+  next.focus();
+  event.preventDefault();
+});

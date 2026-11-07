@@ -8,7 +8,7 @@ import { checkVault } from './check.ts';
 import type { LiveCheck } from './check.ts';
 import { apiCheck } from './api.ts';
 import { mcp } from './mcp.ts';
-import { home, vaultPage, checkPage, historyPage, docsPage, searchPage, errorPage, vaultPath, network } from './pages.ts';
+import { home, vaultPage, checkPage, historyPage, docsPage, apiPage, searchPage, errorPage, vaultPath, network } from './pages.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const EVERY = 15 * 60_000;
@@ -69,7 +69,7 @@ async function liveCheck(address: string, chainId: number): Promise<LiveCheck> {
   return cached.pending;
 }
 const liveMeta = (r: LiveCheck): VaultMeta => ({ chain: r.vault!.chainId, network: r.vault!.chain, address: r.vault!.address, name: r.vault!.name, curator: r.vault!.curator, asset: r.vault!.asset.symbol, decimals: r.vault!.asset.decimals });
-const TYPES: Record<string, string> = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jsonl': 'application/x-ndjson', '.ots': 'application/octet-stream' };
+const TYPES: Record<string, string> = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jsonl': 'application/x-ndjson', '.ots': 'application/octet-stream' };
 function staticFile(root: string, relative: string) {
   const base = realpathSync(root), target = resolve(base, relative);
   if (!target.startsWith(base + sep) || !existsSync(target)) return null;
@@ -96,8 +96,10 @@ const server = createServer(async (req, res) => {
         if (!file) return html(404, errorPage('File not found', 'That file is not available.'));
         return res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=300', 'x-content-type-options': 'nosniff' }).end(req.method === 'HEAD' ? undefined : readFileSync(file));
       }
+      if (path === '/llms.txt') return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'max-age=300' }).end(req.method === 'HEAD' ? undefined : readFileSync('web/llms.txt'));
       if (path === '/history.jsonl') return res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="history.jsonl"' }).end(req.method === 'HEAD' ? undefined : recordFile());
       if (path === '/docs') return html(200, docsPage());
+      if (path === '/api') return html(200, apiPage());
     }
     // Unknown paths, including the retired mockup, do not depend on the database.
     if (!route && !['/', '/history', '/search'].includes(path) && !/^\/checks\/[a-f0-9]{64}$/.test(path)) return html(404, errorPage('Page not found', 'There is no page at this address.'));

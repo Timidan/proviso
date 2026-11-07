@@ -1,0 +1,29 @@
+# Proviso
+
+> Proviso checks the collateral a Morpho Vault V2's curator has queued against the vault's own published text, and records a dated, hash-linked result before the change can take effect. It also compares what each vault lends against now with that text.
+
+A queued cap is permission to lend, not an allocation. A result compares words with a token; it says nothing about intent, risk or loss.
+
+## Use it from an agent
+
+- MCP server, Streamable HTTP, free, no key: https://proviso-api.timidan.xyz/mcp
+  - Claude Code: `claude mcp add --transport http proviso https://proviso-api.timidan.xyz/mcp`
+  - Codex: `codex mcp add proviso --url https://proviso-api.timidan.xyz/mcp`
+  - Tools: `queued_now`, `search_vaults`, `vault`, `check_result`, `live_check` (one live run per vault per minute)
+- Paid check, no rate limit: `POST https://proviso-api.timidan.xyz/api/check` with `{"chainId": 1 | 8453 | 747474, "vault": "0x..."}`
+  - $0.02 over x402 v2. The 402 reply lists `accepts`: USDC on Base (eip155:8453), USDC.e on the Kite chain (eip155:2366), pieUSD on Kite testnet (eip155:2368).
+  - Resend with the signed payment in `PAYMENT-SIGNATURE`. The payment settles only once the check is ready; any reply other than 200 costs nothing.
+  - The reply holds `vault`, `steps`, `results` (queued changes) and `lent` (what the vault lends against now), each with a verdict and the quoted clause.
+- Record, free: `GET https://proviso-api.timidan.xyz/history.jsonl`, one hash-linked JSON entry per line.
+
+## Verdicts
+
+- `outside`: every quoted term in the vault's text says the token is outside.
+- `within`: the token fits at least one quoted term.
+- `no_call`: no categorical term, a token the facts don't cover, or a term the code can't test.
+
+## Pages
+
+- [API and MCP](https://proviso-api.timidan.xyz/api)
+- [How Proviso decides, and its limits](https://proviso-api.timidan.xyz/docs)
+- [History](https://proviso-api.timidan.xyz/history)

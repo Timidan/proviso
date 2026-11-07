@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proviso — Check a Morpho vault’s queue</title>
+{{head}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/app.css?v={{v}}">
 <style>
 .hero-copy > h1, .hero-copy > .sub { color: #fff8ff; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy > .read-at, .hero-copy > h1, .hero-copy > .sub, .hero .search, .powered { animation: arrive 460ms cubic-bezier(.2,.7,.25,1) backwards; }
+  .hero-copy > .read-at, .hero-copy > h1, .hero-copy > .sub, .hero .search, .connect-bar, .powered { animation: arrive 460ms cubic-bezier(.2,.7,.25,1) backwards; }
   .hero .search { animation-delay: 195ms; }
+  .connect-bar { animation-delay: 260ms; }
 }
 .hero { position: relative; isolation: isolate; height: max(860px, 100svh); padding-top: 13px; color: #fff8ff; background: var(--sky); }
 .hero .top, .hero .search { color: var(--ink); }
@@ -89,6 +91,7 @@
           <button class="submit" type="submit" aria-label="Check vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         </div>
       </form>
+      {{connect}}
       <!-- Official white assets, unmodified and kept in their original proportions.
            OpenServ: https://www.openserv.ai/media-kit
            https://framerusercontent.com/images/FaFa3gXI3TbPanfvc6jwqNXft0.svg
@@ -127,6 +130,6 @@
   </main>
 {{footer}}
   </div>
-<script src="/app.js" defer></script>
+<script src="/app.js?v={{v}}" defer></script>
 </body>
 </html>
