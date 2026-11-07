@@ -69,7 +69,6 @@
 </style>
 </head>
 <body>
-<div class="note">{{note}}</div>
 <a class="skip" href="#queued">Skip to queued changes</a>
   <section class="hero" id="home" aria-labelledby="headline">
     <!-- Selected banknote engraving: original 1536x1024 sample enlarged to 3840x2560 with bounded Lanczos sharpening. No model regeneration. -->
@@ -96,9 +95,8 @@
            Kite: https://gokite.ai/brandkit
            https://neo-account-profile-image-dev-test.s3.us-east-1.amazonaws.com/kite_logo/kite_logo.zip (Kite_LogoWhite.svg) -->
       <div class="powered">
-        <span>Powered by</span>
-        <a href="https://openserv.ai" aria-label="SERV Reasoning by OpenServ"><img class="serv-logo" src="/media/openserv-white.svg" alt="OpenServ" width="864" height="207"><span>SERV Reasoning</span></a>
-        <a href="https://gokite.ai"><img class="kite-logo" src="/media/kite.svg" alt="Kite" width="114" height="46"></a>
+        <a href="https://openserv.ai" aria-label="SERV Reasoning by OpenServ"><img class="serv-logo" src="/media/openserv-white.svg" alt="OpenServ" width="864" height="207"><span>SERV Reasoning</span></a><span>reads each vault’s terms</span>
+        <a href="https://gokite.ai"><img class="kite-logo" src="/media/kite.svg" alt="Kite" width="114" height="46"></a><span>Passport pays for token data</span>
       </div>
       <section class="check-run live-panel" id="live-check" aria-label="Live check" hidden></section>
       <p class="sr-only" role="status" aria-live="polite" id="check-status"></p>
@@ -109,6 +107,7 @@
   <div class="river-light" aria-hidden="true"><canvas></canvas></div>
   <main class="wrap results">
   {{lead}}
+{{lent}}
 
   <div class="tbl-head" id="queued">
     <h2 id="queued-title">Queued now</h2>
@@ -123,7 +122,6 @@
     </table>
   </div>
   <p class="meta below" id="result-note">Outside means outside the stated text. A queued cap is permission to lend, not an allocation.</p>
-{{lent}}
 {{after}}
 
   </main>

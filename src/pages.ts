@@ -37,10 +37,9 @@ const state = (s: string) => esc(states[s] ?? 'State unavailable');
 const empty = (message: string) => `<p class="empty">${esc(message)}</p>`;
 const freshness = (s: Snapshot) => !s.run ? 'First read pending' : Date.now() - Date.parse(s.run.at) > 40 * 60_000 ? `Read overdue · last good read ${day(s.run.at)}` : `${s.run.vaults} vaults read ${day(s.run.at)}`;
 const nav = `<header class="top"><a class="word" href="/" aria-label="Proviso home"><span class="logo" aria-hidden="true">P</span>Proviso</a><nav aria-label="Main"><a href="/#queued">Queued now</a><a href="/history">History</a><a href="/docs">Docs</a></nav><a class="api" href="/docs#api">Use the API</a></header>`;
-const note = 'Private preview. Live results, read from Morpho every 15 minutes.';
 const footer = `<div class="wrap"><footer><span>Proviso compares a vault’s words with a token list. It moves no money and gives no advice.</span><span><a href="/history">History</a> · <a href="/docs">Docs</a></span></footer></div>`;
 function page(title: string, heading: string, sub: string, content: string) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · Proviso</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="note">${note}</div><div class="dusk">${nav}<div class="wrap page-head"><h1>${heading}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div><div class="light-surface"><div class="river-light" aria-hidden="true"><canvas></canvas></div><main class="wrap page-content" id="content">${content}</main>${footer}</div></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} · Proviso</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script></head><body><a class="skip" href="#content">Skip to content</a><div class="dusk">${nav}<div class="wrap page-head"><h1>${heading}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div><div class="light-surface"><div class="river-light" aria-hidden="true"><canvas></canvas></div><main class="wrap page-content" id="content">${content}</main>${footer}</div></body></html>`;
 }
 export const errorPage = (title: string, message: string) => page(title, esc(title), '', `<div class="prose"><p>${esc(message)}</p><p><a href="/">Return home</a> · <a href="/search">Find a vault</a></p></div>`);
 function table(label: string, headings: string[], rows: string, extra = '') {
@@ -69,22 +68,29 @@ function resultRows(rows: Result[], includeVault = false) {
 function sentence(r: Pick<Result, 'verdict' | 'token' | 'reason'>, v: VaultMeta) {
   return r.verdict === 'no_call' ? `${word(r)} on ${esc(r.token.symbol)} in ${vaultLink(v)}` : `${esc(r.token.symbol)} is <span class="${words[r.verdict][1]}">${r.verdict === 'outside' ? 'outside' : 'within'} the stated text</span> of ${vaultLink(v)}`;
 }
+// The record head of 3 Nov 2026, 17:38 UTC is in Bitcoin block 974419, so every result recorded before it is covered.
+const ANCHOR = { before: '2026-11-03T17:38:00Z', block: 974419, mined: '2026-11-03T17:54:00Z', file: '/proofs/record-head-bd4507cb.ots' };
+function story(r: Result, v: VaultMeta) {
+  const end = r.outcomes.findLast(o => o.state === 'took_effect' || o.state === 'withdrawn');
+  return `<ol class="timeline"><li><span class="t">${day(r.at)}</span><a href="${resultPath(r)}">Recorded ${word(r)}</a></li>${Date.parse(r.at) <= Date.parse(ANCHOR.before) ? `<li><span class="t">${day(ANCHOR.mined)}</span><a href="${ANCHOR.file}">In Bitcoin block ${ANCHOR.block}</a></li>` : ''}<li><span class="t">${day(r.validFrom)}</span>${r.state === 'waiting' ? `Can take effect · <span data-at="${esc(r.validFrom)}">${until(r.validFrom)}</span>` : 'The wait ended'}</li>${end ? `<li><span class="t">${day(end.at)}</span>${state(end.state)}${end.state === 'took_effect' && end.cap ? ` · cap ${amount(end.cap.absolute, v)}` : ''}</li>` : ''}</ol>`;
+}
 function lead(r: Result | undefined, s: Snapshot) {
   if (!r) return empty(s.run ? 'No Outside result recorded. The queue below includes every recorded result.' : 'First read pending. Results will appear after Morpho has been read.');
   const v = metaFor(r), text = s.texts.get(vkey(r.chainId, r.vault.address))?.find(t => t.hash === r.textHash)?.text;
   const cap = s.caps.get(vkey(r.chainId, r.vault.address))?.find(c => c.kind === 'Collateral' && c.tokenAddress.toLowerCase() === r.token.address.toLowerCase());
-  return `<article class="lead"><div class="says"><h2 class="big">${sentence(r, v)}</h2><p class="stated">${text ? `“${marked(text, r.clause.split(' | '))}”` : 'Stated text unavailable.'}</p><p class="meta src">The vault’s text on Morpho · sha256 ${esc(r.textHash.slice(0, 12))}</p></div><div class="queued"><h3>Can take effect ${day(r.validFrom)}</h3><p class="when" ${r.state === 'waiting' ? `data-at="${esc(r.validFrom)}"` : ''}>${r.state === 'waiting' ? until(r.validFrom) : state(r.state)}</p><dl class="facts"><dt>Collateral</dt><dd><a href="${resultPath(r)}">${esc(r.token.symbol)}</a> <code>${esc(short(r.token.address))}</code>, ${esc(r.chain)}</dd><dt>Queued cap</dt><dd class="mono">${capAmount(r, v)}</dd><dt>Cap at last read</dt><dd>${cap ? amount(cap.absolute, v) : s.caps.has(vkey(r.chainId, r.vault.address)) ? 'No collateral cap' : 'Not available'}</dd><dt>Lent against it</dt><dd>${cap ? amount(cap.allocation, v) : 'Not available'}</dd><dt>Curator</dt><dd>${esc(r.curator || 'Not named')}</dd></dl></div><div class="foot-line"><span>${permission}</span><a href="${resultPath(r)}">Open the check →</a></div></article>`;
+  return `<article class="lead"><div class="says"><h2 class="big">${sentence(r, v)}</h2><p class="stated">${text ? `“${marked(text, r.clause.split(' | '))}”` : 'Stated text unavailable.'}</p><p class="meta src">The vault’s text on Morpho · sha256 ${esc(r.textHash.slice(0, 12))}</p></div><div class="queued">${story(r, v)}<dl class="facts"><dt>Collateral</dt><dd><a href="${resultPath(r)}">${esc(r.token.symbol)}</a> <code>${esc(short(r.token.address))}</code>, ${esc(r.chain)}</dd><dt>Queued cap</dt><dd class="mono">${capAmount(r, v)}</dd><dt>Cap at last read</dt><dd>${cap ? amount(cap.absolute, v) : s.caps.has(vkey(r.chainId, r.vault.address)) ? 'No collateral cap' : 'Not available'}</dd><dt>Lent against it</dt><dd>${cap ? amount(cap.allocation, v) : 'Not available'}</dd><dt>Curator</dt><dd>${esc(r.curator || 'Not named')}</dd></dl></div><div class="foot-line"><span>${permission}</span><a href="${resultPath(r)}">Open the check →</a></div></article>`;
 }
 const homeTemplate = readFileSync('web/home.html', 'utf8');
 export function home(s: Snapshot) {
   const open = s.results.filter(r => !r.superseded && ['waiting', 'can_take_effect'].includes(r.state)).sort((a, b) => a.validFrom.localeCompare(b.validFrom));
   const done = s.results.filter(r => !r.superseded && ['took_effect', 'withdrawn'].includes(r.state)).reverse();
+  const waiting = open.filter(r => r.state === 'waiting');
   const chips = ['К3 cbMaxxxing USDC', 'KPK USDC Prime', 'Yearn OG ETH'].flatMap(q => {
     const v = search(s, q)[0];
     return v ? [`<a class="chip" href="${vaultPath(v)}?check=1" data-check="${vaultPath(v)}" data-name="${esc(v.name)}">${esc(v.name)}</a>`] : [];
   }).join('');
-  const fill: Record<string, string> = { note, nav, footer, chips, readAt: esc(freshness(s)), lead: lead(open.find(r => r.verdict === 'outside') ?? done.find(r => r.verdict === 'outside'), s),
-    lent: lentOutside(s), rows: open.length ? resultRows(open, true) : '<tr><td colspan="7">No open recorded changes.</td></tr>', queuedMeta: `${open.length} changes in ${new Set(open.map(r => vkey(r.chainId, r.vault.address))).size} vaults · ${esc(freshness(s))}`,
+  const fill: Record<string, string> = { nav, footer, chips, readAt: esc(freshness(s)), lead: lead(open.find(r => r.verdict === 'outside') ?? done.find(r => r.verdict === 'outside'), s),
+    lent: lentOutside(s), rows: waiting.length ? resultRows(waiting, true) : '<tr><td colspan="7">No queued change is waiting.</td></tr>', queuedMeta: `${waiting.length} changes in ${new Set(waiting.map(r => vkey(r.chainId, r.vault.address))).size} vaults · ${esc(freshness(s))}`,
     after: done.length ? `<div class="tbl-head"><h2>After the wait</h2></div>${historyTable(s, s.entries.filter(e => e.entry.kind === 'outcome').slice().reverse())}${resultNote}` : '' };
   return homeTemplate.replace(/{{(\w+)}}/g, (_, k) => fill[k] ?? '');
 }

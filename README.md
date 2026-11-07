@@ -4,6 +4,8 @@ Proviso checks the collateral a Morpho vault's curator has queued against the va
 
 A queued cap is permission to lend, not an allocation. Every result says so.
 
+Live: https://proviso-api.timidan.xyz
+
 ## The first case
 
 К3 cbMaxxxing USDC, curated by K3 Capital on Base, says it lends "to markets collateralized by CB-issued wrappers". On 2 Nov 2026 its curator queued $5M collateral caps for AERO and VVV, neither of them a Coinbase wrapper.
