@@ -1,12 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import type { Position } from './morpho.ts';
 import { judge, RULE_VERSION, type Call, type Facts, type Rule } from './rules.ts';
 
 // Everything the pages show, read in one go. The database is small, so each request loads it whole.
 
 export type VaultMeta = { chain: number; address: string; name: string; curator: string; network: string; asset: string; decimals: number };
-export type CapNow = { capId: string; kind: string; token: string; tokenAddress: string; absolute: string; relative: string; allocation: string };
+export type CapNow = { capId: string; kind: string; token: string; tokenAddress: string; absolute: string; relative: string; allocation: string; logo?: string };
 export type TextVersion = { hash: string; firstSeen: string; text: string };
 export type Rules = { textHash: string; at: string; model: string; rules: Rule[]; dropped: unknown[]; usage: { total_tokens?: number } | null; current: boolean };
 export type Outcome = { hash: string; at: string; state: 'can_take_effect' | 'took_effect' | 'withdrawn'; cap: { absolute: string; relative: string; allocation: string } | null };
@@ -15,7 +16,7 @@ export type State = 'waiting' | 'can_take_effect' | 'took_effect' | 'withdrawn';
 // One verdict entry from the record, with what has happened to it since.
 export type Result = {
   hash: string; prev: string; at: string; vault: { name: string; address: string }; curator: string; chain: string; chainId: number;
-  verdict: 'outside' | 'within' | 'no_call'; clause: string; reason: string; statement: string; token: { symbol: string; address: string };
+  verdict: 'outside' | 'within' | 'no_call'; clause: string; reason: string; statement: string; token: { symbol: string; address: string; logo?: string };
   tx: string; functions: string[]; caps: Record<string, string>; validFrom: string; textHash: string; ruleVersion: number; facts: string; model: string;
   categories?: { source: string; coinId: string | null; list: string[]; at: string; tx?: string | null };
   state: State; capNow: Outcome['cap']; outcomes: Outcome[]; meta?: VaultMeta;
@@ -52,11 +53,16 @@ export function load(path = 'data/proviso.db'): Snapshot {
     const outcomes = new Map<string, Outcome[]>();
     for (const { hash, entry: e } of entries) if (e.kind === 'outcome')
       outcomes.set(e.of, [...(outcomes.get(e.of) ?? []), { hash, at: e.at, state: e.state, cap: e.cap }]);
+    // Token logos the watcher found on Morpho, keyed chain:address.
+    const logos = new Map<string, string>();
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='logos'").get())
+      for (const l of db.prepare("SELECT token, url FROM logos WHERE url <> ''").all() as any[]) logos.set(l.token, l.url);
+    const logo = (chain: number, address?: string) => address ? logos.get(`${chain}:${address.toLowerCase()}`) : undefined;
     const checks = entries.filter(r => r.entry.kind !== 'outcome');
     const newest = new Map(checks.map(({ hash, entry }) => [changeKey(entry), hash]));
     const results: Result[] = checks.map(({ hash, entry: e }) => {
       const s = states.get(hash);
-      return { ...e, hash, state: s?.state ?? (Date.parse(e.validFrom) > Date.now() ? 'waiting' : 'can_take_effect'), capNow: s?.cap ?? null,
+      return { ...e, token: { ...e.token, logo: logo(e.chainId, e.token?.address) }, hash, state: s?.state ?? (Date.parse(e.validFrom) > Date.now() ? 'waiting' : 'can_take_effect'), capNow: s?.cap ?? null,
         outcomes: outcomes.get(hash) ?? [], meta: vaults.get(vkey(e.chainId, e.vault.address)), superseded: newest.get(changeKey(e)) !== hash };
     });
     const texts = new Map<string, TextVersion[]>();
@@ -69,7 +75,7 @@ export function load(path = 'data/proviso.db'): Snapshot {
     const caps = new Map<string, CapNow[]>();
     const hasCaps = db.prepare("SELECT 1 FROM sqlite_master WHERE name='caps'").get();
     if (hasCaps) for (const c of db.prepare('SELECT * FROM caps').all() as any[])
-      caps.set(vkey(c.chain, c.vault), [...(caps.get(vkey(c.chain, c.vault)) ?? []), { capId: c.cap_id, kind: c.kind, token: c.token, tokenAddress: c.token_address, absolute: c.absolute, relative: c.relative, allocation: c.allocation }]);
+      caps.set(vkey(c.chain, c.vault), [...(caps.get(vkey(c.chain, c.vault)) ?? []), { capId: c.cap_id, kind: c.kind, token: c.token, tokenAddress: c.token_address, logo: logo(c.chain, c.token_address), absolute: c.absolute, relative: c.relative, allocation: c.allocation }]);
     const categories = new Map<string, string[]>();
     if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='categories'").get())
       for (const c of db.prepare('SELECT token, categories FROM categories').all() as any[]) categories.set(c.token, JSON.parse(c.categories));
@@ -87,6 +93,20 @@ export function lentNow(s: Snapshot, chain: number, address: string): CapResult[
   return (s.caps.get(key) ?? []).filter(c => c.kind === 'Collateral' && c.tokenAddress).map(c => ({ ...c, ...(!text ? { verdict: 'no_call', clause: '', reason: 'the vault publishes no text' }
     : !rules?.current ? { verdict: 'no_call', clause: '', reason: 'terms not read yet' }
     : judge(rules.rules, text.text, { address: c.tokenAddress }, chain, s.facts, s.categories.get(`${chain}:${c.tokenAddress.toLowerCase()}`))) } as CapResult));
+}
+
+// A wallet's vaults against what Proviso stored: the terms, what still waits, and what is lent outside them. Ones that need a look come first.
+// Dust is under one unit of the vault's asset, as on the home page.
+export type Holding = Position & { tracked: boolean; rules: Rule[] | null; waiting: Result[]; outside: CapResult[] };
+export function holdings(s: Snapshot, held: Position[]): Holding[] {
+  const out = held.map(p => {
+    const key = vkey(p.vault.chainId, p.vault.address), text = s.texts.get(key)?.at(-1), rules = text && s.rules.get(text.hash);
+    return { ...p, tracked: s.vaults.has(key), rules: rules?.current ? rules.rules : null,
+      waiting: s.results.filter(r => !r.superseded && vkey(r.chainId, r.vault.address) === key && (r.state === 'waiting' || r.state === 'can_take_effect')),
+      outside: lentNow(s, p.vault.chainId, p.vault.address).filter(c => c.verdict === 'outside' && Number(c.allocation) >= 10 ** p.vault.asset.decimals) };
+  });
+  const need = (h: Holding) => h.waiting.length + h.outside.length > 0;
+  return out.sort((a, b) => Number(need(b)) - Number(need(a)) || (b.usd ?? 0) - (a.usd ?? 0));
 }
 
 // Look-alike letters folded to Latin, so "K3" finds "К3" (Cyrillic К) and the reverse.

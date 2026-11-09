@@ -4,7 +4,7 @@ Proviso checks the collateral a Morpho vault's curator has queued against the va
 
 A queued cap is permission to lend, not an allocation. Every result says so.
 
-Live: https://proviso-api.timidan.xyz
+Live: https://proviso.timidan.xyz
 
 ## The first case
 
@@ -19,7 +19,7 @@ Live: https://proviso-api.timidan.xyz
 
 ## Who pays
 
-Agents that move money into vaults pay $0.02 a check over x402, for the queued changes and what the vault lends against now, in USDC on Base or USDC.e on the Kite chain, at `POST https://proviso-api.timidan.xyz/api/check` (also `/v1/check`, the path Kite's service catalog uses). Reading the record is free.
+Agents that move money into vaults pay $0.02 a check over x402, for the queued changes and what the vault lends against now, in USDC on Base or USDC.e on the Kite chain, at `POST https://proviso.timidan.xyz/api/check` (also `/v1/check`, the path Kite's service catalog uses). Reading the record is free.
 
 No outside agent has paid for a check yet. Kite Passport agents can't pay it until Kite lists the host in its catalog, which Kite says takes a pull request. Any other x402 client can pay today.
 
@@ -36,7 +36,7 @@ No outside agent has paid for a check yet. Kite Passport agents can't pay it unt
 The payment terms, without paying:
 
 ```
-curl -i -X POST https://proviso-api.timidan.xyz/api/check \
+curl -i -X POST https://proviso.timidan.xyz/api/check \
   -H 'content-type: application/json' \
   -d '{"chainId": 8453, "vault": "0x0548A36028FFdc7D5aaA7A182f0d1FE0264F5A5C"}'
 ```
@@ -101,5 +101,7 @@ PROVISO_URL=http://localhost:8080 node bin/proviso.ts queued
 ```
 
 `X402_PAY_TO` sets the address paid checks go to. Category purchases run only where `KPASS_HOME` points at a signed-in Kite Passport CLI with an approved session. `compose.yaml` and the `Dockerfile` are what the live server runs.
+
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` turn on alerts to one public Telegram channel: each new outside result, and later whether it took effect or was withdrawn. `PUBLIC_URL` sets the check links (default https://proviso.timidan.xyz). `node --env-file=.env src/telegram.ts "text"` sends a test message.
 
 `/mcp` serves the same data to agents: `queued_now`, `search_vaults`, `vault`, `check_result` and `live_check`. `agent/deposit-check.ts` is a yield agent that pays for a check through Kite Passport before it deposits; it works once Kite lists the host.

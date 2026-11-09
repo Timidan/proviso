@@ -2,13 +2,15 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
-import { load, search, vkey, recordFile, queuedTime } from './data.ts';
+import { load, search, vkey, recordFile, queuedTime, holdings } from './data.ts';
+import { positions } from './morpho.ts';
+import type { Position } from './morpho.ts';
 import type { VaultMeta } from './data.ts';
 import { checkVault } from './check.ts';
 import type { LiveCheck } from './check.ts';
 import { apiCheck } from './api.ts';
 import { mcp } from './mcp.ts';
-import { home, vaultPage, checkPage, historyPage, docsPage, apiPage, searchPage, errorPage, vaultPath, network } from './pages.ts';
+import { home, vaultPage, checkPage, historyPage, docsPage, apiPage, searchPage, walletPage, errorPage, vaultPath, network } from './pages.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const EVERY = 15 * 60_000;
@@ -68,6 +70,24 @@ async function liveCheck(address: string, chainId: number): Promise<LiveCheck> {
   }).finally(() => { cached.pending = undefined; });
   return cached.pending;
 }
+// Wallet reads: no model, but they reach Morpho, so one in-flight read per wallet for a minute and at most 30 new reads a minute.
+// The address is held in memory for that minute and nowhere else.
+const wallets = new Map<string, { at: number; read: Promise<Position[]> }>();
+const lookups: number[] = [];
+function walletRead(address: string, chains: number[]): Promise<Position[]> {
+  const now = Date.now(), key = address.toLowerCase();
+  for (const [k, w] of wallets) if (now - w.at > 60_000) wallets.delete(k);
+  const old = wallets.get(key);
+  if (old) return old.read;
+  while (lookups.length && now - lookups[0] > 60_000) lookups.shift();
+  if (lookups.length >= 30) return Promise.reject(new Error('Too many wallet lookups right now. Try again in a minute.'));
+  lookups.push(now);
+  const read = positions(address, chains).catch(() => { wallets.delete(key); throw new Error('Morpho could not be read. Try again after one minute.'); });
+  wallets.set(key, { at: now, read });
+  return read;
+}
+// ponytail: the networks are those of the tracked vaults plus Base, Ethereum and Katana; a vault on any other chain is missed until Proviso tracks one there.
+const walletChains = (snap: ReturnType<typeof load>) => [...new Set([...Object.values(CHAINS), ...[...snap.vaults.values()].map(v => v.chain)])];
 const liveMeta = (r: LiveCheck): VaultMeta => ({ chain: r.vault!.chainId, network: r.vault!.chain, address: r.vault!.address, name: r.vault!.name, curator: r.vault!.curator, asset: r.vault!.asset.symbol, decimals: r.vault!.asset.decimals });
 const TYPES: Record<string, string> = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jsonl': 'application/x-ndjson', '.ots': 'application/octet-stream' };
 function staticFile(root: string, relative: string) {
@@ -82,9 +102,10 @@ const server = createServer(async (req, res) => {
   const redirect = (path: string) => res.writeHead(303, { location: path, 'cache-control': 'no-store' }).end();
   try {
     const url = new URL(req.url ?? '/', 'http://localhost'), path = decodeURIComponent(url.pathname);
+    const wallet = path.match(/^\/wallets\/(0x[0-9a-fA-F]{40})$/);
     const route = path.match(/^\/vaults\/([a-z0-9-]+)\/(0x[0-9a-fA-F]{40})(\/check)?$/);
     if ((path === '/api/check' || path === '/v1/check') && req.method === 'POST') return await apiCheck(req, res);
-    if (path === '/mcp') return await mcp(req, res, liveCheck);
+    if (path === '/mcp') return await mcp(req, res, liveCheck, async address => { const snap = load(), chains = walletChains(snap); return holdings(snap, await walletRead(address, chains)); });
     const read = req.method === 'GET' || req.method === 'HEAD';
     if (!read && !(req.method === 'POST' && route?.[3])) {
       res.setHeader('Allow', 'GET, HEAD');
@@ -102,9 +123,14 @@ const server = createServer(async (req, res) => {
       if (path === '/api') return html(200, apiPage());
     }
     // Unknown paths, including the retired mockup, do not depend on the database.
-    if (!route && !['/', '/history', '/search'].includes(path) && !/^\/checks\/[a-f0-9]{64}$/.test(path)) return html(404, errorPage('Page not found', 'There is no page at this address.'));
+    if (!route && !wallet && !['/', '/history', '/search'].includes(path) && !/^\/checks\/[a-f0-9]{64}$/.test(path)) return html(404, errorPage('Page not found', 'There is no page at this address.'));
     const snap = load();
     if (path === '/') return html(200, home(snap));
+    if (wallet) {
+      const chains = walletChains(snap);
+      try { return html(200, walletPage(snap, wallet[1], holdings(snap, await walletRead(wallet[1], chains)), chains.length)); }
+      catch (e) { res.setHeader('Retry-After', '60'); return html(503, errorPage('Wallet lookup unavailable', (e as Error).message)); }
+    }
     if (path === '/history') return html(200, historyPage(snap, url.searchParams.get('result')));
     if (path.startsWith('/checks/')) {
       const result = snap.results.find(r => r.hash === path.slice(8));
@@ -122,7 +148,7 @@ const server = createServer(async (req, res) => {
         if (found.length === 1) return redirect(vaultPath(found[0]));
         if (found.length > 1) return html(200, searchPage(snap, query, found));
         if (reads.some(r => r.status === 'rejected')) return html(503, errorPage('Search unavailable', 'Morpho could not be read on every network. No absence has been confirmed. Try again in a minute.'));
-        return html(404, errorPage('No Morpho Vault V2 at this address', 'No vault was found on Base, Ethereum or Katana. Check the address and try again.'));
+        return redirect(`/wallets/${query}`); // not a vault, so read it as a wallet
       }
       return html(200, searchPage(snap, query, matches));
     }

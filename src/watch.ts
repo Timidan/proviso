@@ -2,9 +2,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { vaults, queued, afterWait, type Vault, type Change, type Cap, type AfterWait } from './morpho.ts';
+import { vaults, queued, afterWait, logos, type Vault, type Change, type Cap, type AfterWait } from './morpho.ts';
 import { extract, checkRules, judge, say, MODEL, RULE_VERSION, type Rule } from './rules.ts';
 import { changeKey } from './data.ts';
+import { alerts } from './telegram.ts';
 
 const MIN_USD = 500_000;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -123,6 +124,19 @@ for (let i = 0; i < list.length; i += 4) {
     catch (e) { console.log(`queue unreadable | ${v.name ?? v.address} | ${(e as Error).message}`); }
   }));
 }
+// Token logos for the pages, once per token: collateral in any cap read this run, and every recorded token. Empty means none.
+db.exec('CREATE TABLE IF NOT EXISTS logos(token TEXT PRIMARY KEY, url TEXT)');
+{
+  const tokens = new Map<string, string>();
+  for (const [k, q] of queues) for (const c of q.caps.values()) if (c.token?.address) tokens.set(`${k.split('|')[0]}:${c.token.address.toLowerCase()}`, c.token.address);
+  for (const { entry } of db.prepare('SELECT entry FROM verdicts').all() as { entry: string }[]) { const e = JSON.parse(entry); if (e.token?.address) tokens.set(`${e.chainId}:${e.token.address.toLowerCase()}`, e.token.address); }
+  const unseen = [...tokens].filter(([key]) => !db.prepare('SELECT 1 FROM logos WHERE token=?').get(key));
+  if (unseen.length) try {
+    const found = await logos(unseen.map(([, a]) => a));
+    for (const [key] of unseen) db.prepare('INSERT OR REPLACE INTO logos VALUES(?,?)').run(key, found.get(key) ?? '');
+  } catch (e) { console.log(`logos not read | ${(e as Error).message.split('\n')[0]}`); }
+}
+
 // Each vault's caps as read this run, for the vault pages. A vault no longer read keeps none.
 db.exec('BEGIN');
 for (const c of db.prepare('SELECT DISTINCT chain, vault FROM caps').all() as { chain: number; vault: string }[])
@@ -227,4 +241,5 @@ for (const r of recorded) {
     .run(r.hash, capId, state, new Date().toISOString(), JSON.stringify(cap ?? null));
 }
 db.prepare('INSERT INTO runs VALUES(?,?)').run(seen, all.length);
+await alerts(db, seen);
 console.log(`vaults ${all.length}, new texts ${pinned}, queued changes ${waiting.length}, already recorded ${known}, new verdicts ${wrote}, after the wait ${moved}, SERV calls ${calls}, categories bought ${bought}`);

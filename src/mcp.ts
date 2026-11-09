@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { load, search, vkey, lentNow, type Result } from './data.ts';
+import { load, search, vkey, lentNow, type Result, type Holding } from './data.ts';
 import type { LiveCheck } from './check.ts';
 
 // Proviso as an MCP server over Streamable HTTP at /mcp: JSON-RPC requests in, JSON responses out, no session.
@@ -20,6 +20,8 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } },
   { name: 'vault', description: 'One tracked vault: its stated text, the terms SERV pulled out of it, its queued changes with results, its caps and amount lent, and its history.',
     inputSchema: { type: 'object', properties: { chain, address }, required: ['chain', 'address'] } },
+  { name: 'wallet', description: 'The Morpho Vault V2s a wallet holds, with the amount held, the terms each vault\'s text states, any queued change still waiting, and any collateral lent outside the stated text. Read from Morpho, not stored.',
+    inputSchema: { type: 'object', properties: { address: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Wallet address' } }, required: ['address'] } },
   { name: 'check_result', description: 'One recorded result by its hash: the clause, the token, the transaction, how it was decided, and what happened after the wait.',
     inputSchema: { type: 'object', properties: { hash: { type: 'string', pattern: '^[0-9a-f]{64}$' } }, required: ['hash'] } },
   { name: 'live_check', description: 'Check one vault now against its stated text, step by step. Nothing is recorded. Limited to one run per vault per minute; the paid route POST /api/check has no limit.',
@@ -30,10 +32,16 @@ const brief = (r: Result) => ({ hash: r.hash, vault: r.vault.name, address: r.va
   collateral: r.token, result: WORDS[r.verdict] ?? r.verdict, clause: r.clause || null, reason: r.reason, queuedCap: r.caps,
   canTakeEffect: r.validFrom, state: r.state, recorded: r.at });
 
-async function call(name: string, args: any, liveCheck: (address: string, chainId: number) => Promise<LiveCheck>) {
+type Wallet = (address: string) => Promise<Holding[]>;
+async function call(name: string, args: any, liveCheck: (address: string, chainId: number) => Promise<LiveCheck>, wallet: Wallet) {
   if (name === 'live_check') {
     const result = await liveCheck(String(args.address), chainOf(args.chain));
     return { ...result, note: `${PERMISSION} Live checks are not recorded.` };
+  }
+  if (name === 'wallet') {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(String(args.address))) throw new Error('address must be a full 0x wallet address.');
+    return { vaults: (await wallet(String(args.address))).map(h => ({ vault: h.vault, held: { assets: h.assets, usd: h.usd }, tracked: h.tracked, terms: h.rules,
+      waiting: h.waiting.map(brief), lentOutside: h.outside.map(c => ({ collateral: c.token, lent: c.allocation, clause: c.clause })) })), note: PERMISSION };
   }
   const snap = load();
   if (name === 'queued_now') {
@@ -67,7 +75,7 @@ async function readJson(req: IncomingMessage) {
   return JSON.parse(s);
 }
 
-export async function mcp(req: IncomingMessage, res: ServerResponse, liveCheck: (address: string, chainId: number) => Promise<LiveCheck>) {
+export async function mcp(req: IncomingMessage, res: ServerResponse, liveCheck: (address: string, chainId: number) => Promise<LiveCheck>, wallet: Wallet) {
   const send = (status: number, body?: unknown) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(body === undefined ? undefined : JSON.stringify(body));
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(405, { error: 'POST JSON-RPC messages to /mcp.' }); }
   let msg: any;
@@ -89,7 +97,7 @@ export async function mcp(req: IncomingMessage, res: ServerResponse, liveCheck: 
       const name = msg.params?.name;
       if (!TOOLS.some(t => t.name === name)) return fail(-32602, `Unknown tool: ${name}`);
       try {
-        const data = await call(name, msg.params?.arguments ?? {}, liveCheck);
+        const data = await call(name, msg.params?.arguments ?? {}, liveCheck, wallet);
         return ok({ content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], structuredContent: data });
       } catch (e) {
         return ok({ content: [{ type: 'text', text: (e as Error).message }], isError: true });

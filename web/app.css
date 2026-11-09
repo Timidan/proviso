@@ -329,3 +329,4 @@ code.param { color: #6b2f86; font-weight: 600; }
 .latest { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #ddd2e3; color: var(--ink); font-size: 13px; line-height: 1.5; text-decoration: none; }
 .latest:hover .latest-text { text-decoration: underline; }
 .latest .meta { margin-left: auto; }
+.token-logo { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }

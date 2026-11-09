@@ -1,10 +1,10 @@
 {
-  "note": "Real replies, kept as examples for the /api page. 402 and 200 captured 7 Nov 2026 for RockawayX USPC ecosystem vault; the payment response is the first settled check, 6 Nov 2026. The 400 reply was captured too; 404, 502 and 503 are the exact bodies src/api.ts sends (502 with an example reason).",
+  "note": "Real replies, kept as examples for the /api page. 402 captured 9 Nov 2026 on proviso.timidan.xyz, 200 captured 7 Nov 2026 for RockawayX USPC ecosystem vault; the payment response is the first settled check, 6 Nov 2026. The 400 reply was captured too; 404, 502 and 503 are the exact bodies src/api.ts sends (502 with an example reason).",
   "required": {
     "x402Version": 2,
     "error": "Payment required: $0.02 in USDC on Base or USDC.e on the Kite chain.",
     "resource": {
-      "url": "https://proviso-api.timidan.xyz/api/check",
+      "url": "https://proviso.timidan.xyz/api/check",
       "mimeType": "application/json",
       "description": "Proviso: one Morpho vault checked live, its queued collateral against its own stated text"
     },

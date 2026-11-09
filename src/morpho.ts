@@ -3,17 +3,17 @@ export type Change = { tx: string; validAt: number; token: { symbol: string; add
 export type Cap = { absolute: string; relative: string; allocation: string; kind?: string; token?: { symbol: string; address: string } };
 export type AfterWait = 'waiting' | 'can_take_effect' | 'took_effect' | 'withdrawn';
 
-async function gql(query: string, variables: object = {}): Promise<any> {
+async function gql(query: string, variables: object = {}, fast = false): Promise<any> {
   for (let i = 0; ; i++) {
     try {
       const response = await fetch('https://api.morpho.org/graphql', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(60_000) });
+        body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(fast ? 8000 : 60_000) });
       const body = await response.json() as any;
       if (!response.ok || body.errors) throw new Error(`Morpho ${response.status} ${JSON.stringify(body.errors ?? '').slice(0, 200)}`);
       return body.data;
     } catch (e) {
-      if (i >= 3) throw e;
+      if (fast || i >= 3) throw e;
       await new Promise(r => setTimeout(r, 2000 * (i + 1)));
     }
   }
@@ -82,4 +82,28 @@ export function afterWait(pending: Change | undefined, cap: Cap | undefined, que
   if (pending) return pending.validAt > now ? 'waiting' : 'can_take_effect';
   const abs = queuedCaps.IncreaseAbsoluteCap;
   return cap && (abs !== undefined ? cap.absolute === abs : cap.relative === queuedCaps.IncreaseRelativeCap) ? 'took_effect' : 'withdrawn';
+}
+
+// Token logos from Morpho's own list, keyed chain:address. A logo Morpho also gives another token with the same symbol on the same
+// chain doesn't tell them apart (K3's "Aero" at 0x3f5b… carries Aerodrome's logo), so those tokens get none.
+export async function logos(addresses: string[]): Promise<Map<string, string>> {
+  // The API refuses lists much over 100, so ask in hundreds.
+  const items = async (vars: string, where: string, list: string[], v: object = {}) => {
+    const out: any[] = [];
+    for (let i = 0; i < list.length; i += 100) out.push(...(await gql(`query(${vars}){ assets(first: 1000, where: ${where}) { items { address symbol logoURI chain { id } } } }`, { ...v, a: list.slice(i, i + 100) })).assets.items);
+    return out;
+  };
+  const found = await items('$a:[String!]', '{ address_in: $a }', [...new Set(addresses.map(a => a.toLowerCase()))]);
+  const peers = await items('$a:[String!],$c:[Int!]', '{ symbol_in: $a, chainId_in: $c }', [...new Set(found.map(i => i.symbol as string))], { c: [...new Set(found.map(i => i.chain.id))] });
+  const shared = (i: any) => peers.some(p => p.chain.id === i.chain.id && p.logoURI === i.logoURI && p.address.toLowerCase() !== i.address.toLowerCase());
+  return new Map(found.filter(i => i.logoURI && !shared(i)).map(i => [`${i.chain.id}:${i.address.toLowerCase()}`, i.logoURI]));
+}
+
+// Every Vault V2 a wallet holds, on the given chains, in one request. The API returns an empty list for a wallet with none.
+// Read for a visitor's page, so one 8 s try and no retries. Positions with nothing left in them are dropped.
+export type Position = { vault: { name: string; address: string; chainId: number; chain: string; asset: { symbol: string; decimals: number } }; assets: string; usd: number | null };
+export async function positions(wallet: string, chains: number[]): Promise<Position[]> {
+  const d = await gql(`query($a:String!){ ${chains.map(c => `c${c}:userByAddress(address:$a, chainId:${c}){ vaultV2Positions{ assets assetsUsd vault{ name address chain{id network} asset{symbol decimals} } } }`).join(' ')} }`, { a: wallet }, true);
+  return Object.values(d).flatMap((u: any) => u?.vaultV2Positions ?? []).filter((p: any) => Number(p.assets) > 0).map((p: any) => ({
+    vault: { name: p.vault.name, address: p.vault.address, chainId: p.vault.chain.id, chain: p.vault.chain.network, asset: p.vault.asset }, assets: String(p.assets), usd: p.assetsUsd ?? null }));
 }
