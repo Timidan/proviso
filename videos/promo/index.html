@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      html,body{width:1920px;height:1080px;overflow:hidden;background:#F6ECDF}
+      #root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#F6ECDF}
+      .scene{position:absolute;inset:0;width:100%;height:100%}
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+      <div id="world" class="scene" data-composition-id="world" data-composition-src="compositions/world.html" data-start="0" data-duration="21.609" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="proof" class="scene" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="21.609" data-duration="14.406" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="payoff" class="scene" data-composition-id="payoff" data-composition-src="compositions/payoff.html" data-start="36.015" data-duration="7.203" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="claim" class="scene" data-composition-id="claim" data-composition-src="compositions/claim.html" data-start="43.218" data-duration="9.604" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="endcard" class="scene" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="52.822" data-duration="7.178" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="music" src="assets/bgm/track.mp3" data-start="0" data-duration="60" data-media-start="19.215" data-track-index="10" data-fade-in="0.3" data-fade-out="1.0" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;params&quot;:{&quot;limit&quot;:-1.5}}]}" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.95},{&quot;t&quot;:38.41,&quot;v&quot;:0.95},{&quot;t&quot;:38.42,&quot;v&quot;:0.08},{&quot;t&quot;:38.52,&quot;v&quot;:0.08},{&quot;t&quot;:38.62,&quot;v&quot;:0.95}]}]}"></audio>
+      <audio id="sfx-paper" src="assets/sfx/paper.mp3" data-start="2.418" data-duration="0.4" data-track-index="11" data-volume="3.9"></audio>
+      <audio id="sfx-impact" src="assets/sfx/impact.mp3" data-start="38.433" data-duration="2.1" data-track-index="12" data-volume="0.85"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].to({}, { duration: 60 }, 0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+promo/.hyperframes/
+promo/.thumbnails/
+promo/.waveform-cache/
+# Music and sound effects stay out of the public repo; their licences don't cover redistribution.
+promo/assets/bgm/
+promo/assets/sfx/
