@@ -35,6 +35,7 @@ export type Snapshot = {
   vaults: Map<string, VaultMeta>;                      // key: vkey(chain, address)
   texts: Map<string, TextVersion[]>;                   // key: vkey(chain, address), oldest first
   rules: Map<string, Rules>;                           // key: text hash, latest extraction
+  byKey: Map<string, Rules>;                           // key: sha256(text hash|rule version), every extraction
   caps: Map<string, CapNow[]>;                         // key: vkey(chain, address)
   categories: Map<string, string[]>;                   // key: chain:token address, bought by the watcher
   facts: Facts;
@@ -68,10 +69,12 @@ export function load(path = 'data/proviso.db'): Snapshot {
     const texts = new Map<string, TextVersion[]>();
     for (const t of db.prepare('SELECT hash, chain, vault, first_seen, text FROM texts ORDER BY first_seen').all() as any[])
       texts.set(vkey(t.chain, t.vault), [...(texts.get(vkey(t.chain, t.vault)) ?? []), { hash: t.hash, firstSeen: t.first_seen, text: t.text }]);
-    const rules = new Map<string, Rules>();
-    for (const r of db.prepare('SELECT key, text_hash, at, model, rules, dropped, usage FROM rules ORDER BY at').all() as any[])
-      rules.set(r.text_hash, { textHash: r.text_hash, at: r.at, model: r.model, rules: JSON.parse(r.rules), dropped: JSON.parse(r.dropped ?? '[]'), usage: JSON.parse(r.usage ?? 'null'),
-        current: r.key === createHash('sha256').update(`${r.text_hash}|${RULE_VERSION}`).digest('hex') });
+    const rules = new Map<string, Rules>(), byKey = new Map<string, Rules>();
+    for (const r of db.prepare('SELECT key, text_hash, at, model, rules, dropped, usage FROM rules ORDER BY at').all() as any[]) {
+      const x = { textHash: r.text_hash, at: r.at, model: r.model, rules: JSON.parse(r.rules), dropped: JSON.parse(r.dropped ?? '[]'), usage: JSON.parse(r.usage ?? 'null'),
+        current: r.key === createHash('sha256').update(`${r.text_hash}|${RULE_VERSION}`).digest('hex') };
+      rules.set(r.text_hash, x); byKey.set(r.key, x);
+    }
     const caps = new Map<string, CapNow[]>();
     const hasCaps = db.prepare("SELECT 1 FROM sqlite_master WHERE name='caps'").get();
     if (hasCaps) for (const c of db.prepare('SELECT * FROM caps').all() as any[])
@@ -81,9 +84,13 @@ export function load(path = 'data/proviso.db'): Snapshot {
       for (const c of db.prepare('SELECT token, categories FROM categories').all() as any[]) categories.set(c.token, JSON.parse(c.categories));
     const facts = JSON.parse(readFileSync(path.replace(/proviso\.db$/, 'tokens.json'), 'utf8'));
     const run = db.prepare('SELECT at, vaults FROM runs ORDER BY rowid DESC LIMIT 1').get() as Snapshot['run'];
-    return { entries, results, head: entries.at(-1)?.hash ?? '', vaults, texts, rules, caps, categories, facts, run };
+    return { entries, results, head: entries.at(-1)?.hash ?? '', vaults, texts, rules, byKey, caps, categories, facts, run };
   } finally { db.close(); }
 }
+
+// The extraction a recorded result was decided with: its own rule version's, not a later re-read of the same text.
+export const rulesOf = (s: Snapshot, r: Pick<Result, 'textHash' | 'ruleVersion'>) =>
+  s.byKey.get(createHash('sha256').update(`${r.textHash}|${r.ruleVersion}`).digest('hex')) ?? s.rules.get(r.textHash);
 
 // Each collateral cap at the last read, compared with the vault's latest text the same way as a queued change.
 // It is not recorded: it changes with every read. Categories are the ones the watcher bought for queued tokens.

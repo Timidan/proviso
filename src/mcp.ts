@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { load, search, vkey, lentNow, type Result, type Holding } from './data.ts';
 import type { LiveCheck } from './check.ts';
+import { decide } from './decide.ts';
 
 // Proviso as an MCP server over Streamable HTTP at /mcp: JSON-RPC requests in, JSON responses out, no session.
 // Free and read-only. Live checks share the website's limits; the paid, unlimited route is POST /api/check.
@@ -24,6 +25,8 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { address: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Wallet address' } }, required: ['address'] } },
   { name: 'check_result', description: 'One recorded result by its hash: the clause, the token, the transaction, how it was decided, and what happened after the wait.',
     inputSchema: { type: 'object', properties: { hash: { type: 'string', pattern: '^[0-9a-f]{64}$' } }, required: ['hash'] } },
+  { name: 'deposit_check', description: 'Before depositing into a Morpho Vault V2, check it now and get one answer: HOLD if anything its curator has queued, or anything it lends against now, is outside the vault\'s stated text; NO CALL if Proviso can\'t place a token against the text; otherwise GO AHEAD. Same limit as live_check.',
+    inputSchema: { type: 'object', properties: { chain, address }, required: ['chain', 'address'] } },
   { name: 'live_check', description: 'Check one vault now against its stated text, step by step. Nothing is recorded. Limited to one run per vault per minute; the paid route POST /api/check has no limit.',
     inputSchema: { type: 'object', properties: { chain, address }, required: ['chain', 'address'] } },
 ];
@@ -34,6 +37,13 @@ const brief = (r: Result) => ({ hash: r.hash, vault: r.vault.name, address: r.va
 
 type Wallet = (address: string) => Promise<Holding[]>;
 async function call(name: string, args: any, liveCheck: (address: string, chainId: number) => Promise<LiveCheck>, wallet: Wallet) {
+  if (name === 'deposit_check') {
+    const chainId = chainOf(args.chain), result = await liveCheck(String(args.address), chainId);
+    if (!result.vault) return { answer: null, message: `No Morpho Vault V2 at ${args.address} on that chain.` };
+    const d = decide(result), net = Object.keys(NETWORKS).find(k => NETWORKS[k] === chainId);
+    return { answer: d.answer, message: d.message, reasons: d.lines, vault: result.vault.name, checkedAt: result.at,
+      page: `${(process.env.PUBLIC_URL ?? 'https://proviso.timidan.xyz').replace(/\/$/, '')}/vaults/${net}/${result.vault.address}`, note: PERMISSION };
+  }
   if (name === 'live_check') {
     const result = await liveCheck(String(args.address), chainOf(args.chain));
     return { ...result, note: `${PERMISSION} Live checks are not recorded.` };

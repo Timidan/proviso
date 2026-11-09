@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// A yield agent's check before it deposits: pay Proviso $0.02 through Kite Passport, read the result, answer hold or go ahead.
+// A yield agent's check before it deposits: pay Proviso $0.02 through Kite Passport, read the result, answer hold, no call or go ahead.
+// Hold (exit 10): a queued change or something lent now is outside the stated text. No call (exit 11): Proviso can't place a
+// queued or lent token against the text, so the agent doesn't approve it either. Go ahead only when nothing is outside or unplaced.
 // It never deposits. Needs `kpass` logged in, with an allowance or an approved session, and Proviso at a public https address.
 //   PROVISO_URL=https://proviso.example node agent/deposit-check.ts 0x0548A36028FFdc7D5aaA7A182f0d1FE0264F5A5C [--chain 8453]
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { decide } from '../src/decide.ts';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--chain');
@@ -29,14 +32,9 @@ try {
 
 const check = out.x402?.parsed_response_body ?? out.payment?.parsed_response_body;
 if (!check?.results) { console.error(`Proviso answered ${out.x402?.status_code ?? '?'} without a check.`); process.exit(1); }
-const open = check.results.filter((r: any) => r.state === 'waiting' || r.state === 'can_take_effect');
-const outside = open.filter((r: any) => r.verdict === 'outside');
 const paid = out.payment?.payment_response?.reference ?? out.payment_receipt?.transaction_hash ?? 'see kpass activity';
-
+const d = decide(check);
 console.log(`${check.vault?.name ?? vault} · checked ${check.at} · paid $0.02, tx ${paid}`);
-for (const r of open) console.log(`  ${r.verdict === 'outside' ? 'Outside the stated text' : r.verdict === 'within' ? 'Within' : 'No call'}: ${r.token.symbol}${r.clause ? ` (“${r.clause}”)` : ''}, can take effect ${r.validFrom}`);
-if (outside.length) {
-  console.log(`HOLD: ${outside.length} queued ${outside.length === 1 ? 'change is' : 'changes are'} outside the vault's stated text. A queued cap is permission to lend, not an allocation.`);
-  process.exit(10);
-}
-console.log(open.length ? 'GO AHEAD: nothing queued is outside the stated text.' : 'GO AHEAD: nothing is queued.');
+for (const line of d.lines) console.log(`  ${line}`);
+console.log(d.message);
+process.exit(d.answer === 'HOLD' ? 10 : d.answer === 'NO CALL' ? 11 : 0);
