@@ -151,111 +151,6 @@ reduced.addEventListener('change', () => {
   tick(); clockTimer = setInterval(tick, reduced.matches ? 30_000 : 1000);
 });
 
-// One small, viewport-sized drawing buffer; the CSS reflections are the fallback.
-function riverLight() {
-  const canvas = document.querySelector('.river-light canvas');
-  if (!canvas || reduced.matches) return;
-  const surface = canvas.closest('.light-surface');
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
-  if (!gl) return;
-  const shaders = [];
-  function shader(type, source) {
-    const item = gl.createShader(type);
-    gl.shaderSource(item, source); gl.compileShader(item);
-    shaders.push(item);
-    return item;
-  }
-  const program = gl.createProgram();
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, `
-    attribute vec2 position;
-    varying vec2 uv;
-    void main() { uv = position * .5 + .5; gl_Position = vec4(position, 0., 1.); }
-  `));
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
-    precision mediump float;
-    varying vec2 uv;
-    uniform vec2 size;
-    uniform float time, offset, entry;
-    float ribbon(vec2 p, float y, float width, float side, float phase) {
-      // Slow in/out at both ends of a long drift, with a smaller trailing ripple.
-      float drift = sin(time * .085 + phase);
-      float trail = sin(time * .085 + phase - .55);
-      float curve = .022 * sin(p.x * 4. + drift * .45 + phase);
-      float d = abs(fract(p.y - y - curve + .5) - .5);
-      float band = exp(-pow(d / width, 2.));
-      float echo = exp(-pow((d - .036 - .005 * trail) / (width * .45), 2.)) * .15;
-      float edge = mix(1. - p.x, p.x, side);
-      return (band + echo) * (.2 + .8 * edge * edge);
-    }
-    void main() {
-      float y = (1. - uv.y) * size.y + offset;
-      vec2 p = vec2(uv.x, y / 980.);
-      vec3 paper = vec3(250., 248., 251.) / 255.;
-      vec3 color = paper;
-      color = mix(color, vec3(229., 186., 118.) / 255., .24 * ribbon(p, .12, .040, 0., 0.));
-      color = mix(color, vec3(177., 146., 196.) / 255., .23 * ribbon(p, .27, .054, 1., 1.4));
-      color = mix(color, vec3(223., 155., 167.) / 255., .21 * ribbon(p, .48, .035, 0., 2.8));
-      color = mix(color, vec3(107., 181., 174.) / 255., .18 * ribbon(p, .66, .045, 1., 4.1));
-      color = mix(color, vec3(229., 186., 118.) / 255., .18 * ribbon(p, .82, .030, 0., 5.2));
-      color = mix(color, vec3(231., 237., 236.) / 255., entry * (1. - smoothstep(0., 220., y)));
-      gl_FragColor = vec4(color, 1.);
-    }
-  `));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    shaders.forEach(s => gl.deleteShader(s)); gl.deleteProgram(program); return;
-  }
-  shaders.forEach(s => gl.deleteShader(s));
-  gl.useProgram(program);
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, 'position');
-  gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const size = gl.getUniformLocation(program, 'size'), time = gl.getUniformLocation(program, 'time');
-  const offset = gl.getUniformLocation(program, 'offset');
-  gl.uniform1f(gl.getUniformLocation(program, 'entry'), surface.classList.contains('river-entry') ? 1 : 0);
-  let frame = 0, visible = false, previous = 0, elapsed = 0, lost = false;
-  function draw() {
-    const rect = canvas.getBoundingClientRect();
-    // Half CSS resolution, independent of DPR, and at most 960 x 540 pixels.
-    const scale = Math.min(.5, 960 / rect.width, 540 / rect.height);
-    const width = Math.max(1, Math.round(rect.width * scale)), height = Math.max(1, Math.round(rect.height * scale));
-    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-    gl.viewport(0, 0, width, height);
-    gl.uniform2f(size, rect.width, rect.height);
-    gl.uniform1f(time, elapsed / 1000);
-    gl.uniform1f(offset, rect.top - surface.getBoundingClientRect().top);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-    canvas.classList.add('is-ready');
-  }
-  function animate(now) {
-    if (!previous) previous = now;
-    if (now - previous >= 1000 / 30) {
-      elapsed += Math.min(now - previous, 100);
-      previous = now;
-      draw();
-    }
-    frame = requestAnimationFrame(animate);
-  }
-  function sync() {
-    cancelAnimationFrame(frame); previous = 0;
-    if (reduced.matches || lost) canvas.classList.remove('is-ready');
-    if (visible && !document.hidden && !reduced.matches && !lost) {
-      draw(); frame = requestAnimationFrame(animate);
-    }
-  }
-  new IntersectionObserver(([item]) => { visible = item.isIntersecting; sync(); }).observe(canvas);
-  new ResizeObserver(sync).observe(canvas);
-  document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', sync);
-  canvas.addEventListener('webglcontextlost', () => { lost = true; sync(); });
-}
-riverLight();
-// A page opened with reduced motion may opt into animation later.
-reduced.addEventListener('change', () => {
-  if (!reduced.matches && !document.querySelector('.river-light canvas.is-ready')) riverLight();
-}, { once: true });
 
 // Copy buttons on code panels copy the panel that is showing. The button's word confirms the copy.
 document.addEventListener('click', event => {
@@ -291,4 +186,17 @@ document.addEventListener('keydown', event => {
   selectTab(next);
   next.focus();
   event.preventDefault();
+});
+
+// Search waits on the server, which reads Morpho for a full address. Say so the moment it is sent.
+document.querySelectorAll('form[role="search"]').forEach(form => form.addEventListener('submit', () => {
+  const query = form.querySelector('input[name="q"]')?.value.trim() ?? '';
+  const status = form.querySelector('.searching');
+  if (status) status.textContent = /^0x[0-9a-f]{40}$/i.test(query) ? 'Reading Morpho…' : 'Searching…';
+  form.querySelector('button[type="submit"], button.btn')?.setAttribute('aria-busy', 'true');
+}));
+// Coming back from the results page should not leave the form looking busy.
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('.searching').forEach(s => { s.textContent = ''; });
+  document.querySelectorAll('[aria-busy="true"]').forEach(b => b.removeAttribute('aria-busy'));
 });

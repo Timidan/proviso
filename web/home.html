@@ -22,7 +22,7 @@
 .hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 130px; background: linear-gradient(transparent, rgba(190, 211, 201, .22) 35%, #eaeeec); pointer-events: none; }
 .hero-copy { position: relative; text-align: center; padding: 47px 20px 0; }
 .read-at { display: inline-block; margin: 0; padding: 4px 12px; color: #fff8ff; background: #483450; font-size: 12px; }
-.hero h1 { margin: 18px auto 22px; font: 400 clamp(38px, 3.6vw, 55px)/1.13 var(--mono); letter-spacing: -.025em; }
+.hero h1 { margin: 18px auto 22px; font: 500 clamp(40px, 3.8vw, 58px)/1.1 var(--sans); letter-spacing: -.02em; }
 .hero h1 .line { display: block; }
 .hero h1 em { color: var(--accent); font-style: normal; }
 .sub { max-width: 665px; margin: 0 auto; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
@@ -88,8 +88,10 @@
         <input id="q" name="q" placeholder="Vault name or address" autocomplete="off" spellcheck="false">
         <div class="search-bottom">
           <div class="chips">{{chips}}</div>
+          <span class="searching" role="status" aria-live="polite"></span>
           <button class="submit" type="submit" aria-label="Check vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         </div>
+        {{latest}}
       </form>
       {{connect}}
       <!-- Official white assets, unmodified and kept in their original proportions.
@@ -107,7 +109,6 @@
     </div>
   </section>
   <div class="light-surface river-entry">
-  <div class="river-light" aria-hidden="true"><canvas></canvas></div>
   <main class="wrap results">
   {{lead}}
 {{lent}}
@@ -117,14 +118,13 @@
     <span class="meta">{{queuedMeta}}</span>
   </div>
   <div class="tbl" role="region" aria-labelledby="queued-title" tabindex="0">
-    <table aria-describedby="result-note">
+    <table>
       <thead><tr><th>Can take effect</th><th>Vault</th><th>Curator</th><th>Collateral</th><th class="num">Queued cap</th><th>Result</th><th>Stated term</th></tr></thead>
       <tbody>
 {{rows}}
       </tbody>
     </table>
   </div>
-  <p class="meta below" id="result-note">Outside means outside the stated text. A queued cap is permission to lend, not an allocation.</p>
 {{after}}
 
   </main>
