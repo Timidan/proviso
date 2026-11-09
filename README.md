@@ -1,10 +1,14 @@
 # Proviso
 
-Proviso checks the collateral a Morpho vault's curator has queued against the vault's own published text, and records a dated result before the change can take effect.
+Before an agent deposits into a Morpho vault, Proviso checks what the vault's curator has queued, and what the vault lends against now, against the vault's own published text. It answers **hold**, **no call** or **go ahead**, and keeps a dated, hash-linked record of every queued change it checked.
 
-A queued cap is permission to lend, not an allocation. Every result says so.
+Live: https://proviso.timidan.xyz · Alerts: https://t.me/proviso_alerts
 
-Live: https://proviso.timidan.xyz
+## Why it matters
+
+A Morpho Vault V2 curator can't raise a collateral cap at once. The change waits in a queue, for days on most vaults, so depositors have "time to intervene or withdraw their assets", in Morpho's own words. Once the cap takes effect, the vault's allocator can move deposits into those markets with no further wait. The queue is the depositor's exit window, and it only helps if someone reads it.
+
+Proviso reads it for every Morpho Vault V2 of $500k or more that publishes a text (151 vaults), every 15 minutes. A queued cap is permission to lend, not an allocation. Every result says so.
 
 ## The first case
 
@@ -19,17 +23,34 @@ Live: https://proviso.timidan.xyz
 
 ## Who pays
 
-Agents that move money into vaults pay $0.02 a check over x402, for the queued changes and what the vault lends against now, in USDC on Base or USDC.e on the Kite chain, at `POST https://proviso.timidan.xyz/api/check` (also `/v1/check`, the path Kite's service catalog uses). Reading the record is free.
+Agents that move money into vaults, before they deposit: $0.02 a check, in USDC on Base.
 
-No outside agent has paid for a check yet. Kite Passport agents can't pay it until Kite lists the host in its catalog, which Kite says takes a pull request. Any other x402 client can pay today.
+| Where | What it answers |
+|---|---|
+| OpenServ's x402 Agent Market: [Proviso vault check](https://platform.openserv.ai/workspace/paywall/08aad2b0042a454f842a1975bcf9fcbf) | HOLD, NO CALL or GO AHEAD, each token with its result and quoted term, and a link to the steps. Send `{"vault": "0x…", "chain": "base"}` as the payload. |
+| `POST https://proviso.timidan.xyz/api/check` (also `/v1/check`), over x402 | The full check: every step, each queued change and each collateral lent now, with its result. USDC on Base or USDC.e on the Kite chain. |
+| MCP server, free, no key | The same answer through `deposit_check`, one run per vault per minute, plus the record and a wallet's vaults. |
 
-## Built on
+Settled so far: five checks, all paid by us while testing. The first went through `/api/check` on 6 Nov. On 9 Nov a paid call through OpenServ's market answered GO AHEAD for К3 cbMaxxxing USDC in 40 seconds (Base tx `0x645d1d554b68e4c61ed900be20ee766544acdbb17263d2f35d7196dca577f91f`). No outside buyer yet.
 
-| | What it does here | What we measured |
+## What each sponsor gets, in numbers
+
+As of 9 Nov 2026.
+
+| | What it does here | Numbers |
 |---|---|---|
-| SERV Reasoning | `gpt-6-luna-serv-kronos` with Shadow Agent and the prompt guard pulls the terms out of each vault text. Code checks every quote. | Not more accurate than the model alone, but more repeatable: on the 54 texts where settings disagreed, the same text gave the same decision 83% of the time, against 61%. The guard blocked 13 of 18 planted instructions. [docs/serv-evidence.md](docs/serv-evidence.md) |
-| Kite Passport | The watcher buys a token's CoinGecko categories from x402atlas, a seller in Kite's catalog, for $0.005, in a spending session capped at $1. | First purchase the watcher made itself: kBTC on 5 Nov, Base tx `0xc61b9d5e1c055c5670e7f698b977fffa5a3f37f05ad726ad1722922a21d20230`, recorded with the check it informed. |
-| x402 | The paid check, settled through the Pieverse facilitator. A check that fails costs nothing. | First paid check on 6 Nov, which we paid ourselves: $0.02 USDC on Base, answered in 5.5 s, Base tx `0x523b36a7313ab17f79862db39944ff02ace7c5129b4971e22b8943621837cbb9`. |
+| SERV Reasoning | `gpt-6-luna-serv-kronos` with Shadow Agent and the prompt guard pulls the terms out of each vault text; code checks every quote. Curators write those texts, so they go in as delimited data behind the guard. | 169 extractions in production (156 on kronos), 149,046 tokens, and 808 more calls comparing settings. Not more accurate than the model alone, but more repeatable: the same text gave the same decision 83% of the time, against 61%. The guard blocked 13 of 18 planted instructions. [docs/serv-evidence.md](docs/serv-evidence.md) |
+| OpenServ platform | Proviso's MCP server is connected to an OpenServ agent, which answers the paid "Proviso vault check" on the x402 Agent Market. | Listed and verified with a paid call on 9 Nov; the agent is submitted for OpenServ's review. |
+| Kite Passport | The watcher buys a token's CoinGecko categories from x402atlas, a seller in Kite's catalog, once per token, in a Passport session capped at $2. | 38 purchases, $0.19 in all, settled on Base. The first, kBTC on 5 Nov: tx `0xc61b9d5e1c055c5670e7f698b977fffa5a3f37f05ad726ad1722922a21d20230`. |
+| x402 | The paid check, settled through the Pieverse facilitator. A check that fails costs nothing. | First paid check on 6 Nov: $0.02 USDC on Base, answered in 5.5 s, tx `0x523b36a7313ab17f79862db39944ff02ace7c5129b4971e22b8943621837cbb9`. |
+
+## Real data, real decisions, auditable steps
+
+That's OpenServ's brief for the build. Where each part is:
+
+- **Real data:** Morpho's own API, 151 vaults every 15 minutes, 566 runs since 2 Nov. Nothing is seeded.
+- **Real decisions:** each queued change is Outside, Within or No call against the vault's text, and an agent about to deposit gets HOLD, NO CALL or GO AHEAD.
+- **Auditable steps:** every step is marked by who did it (Code, SERV or Kite), every result goes into a hash-linked record, and the 3 Nov record head is anchored in Bitcoin.
 
 ## Try it
 
@@ -42,6 +63,14 @@ curl -i -X POST https://proviso.timidan.xyz/api/check \
 ```
 
 Pay with any x402 client and resend with the `PAYMENT-SIGNATURE` header. The reply lists each queued change, its result, the quoted term and every step, marked by who did it: Code, SERV or Kite.
+
+Or ask for one answer, free, from any MCP client:
+
+```
+claude mcp add --transport http proviso https://proviso.timidan.xyz/mcp
+```
+
+Then ask "Should my agent deposit into К3 cbMaxxxing USDC?" and it calls `deposit_check`.
 
 ## How it works
 
@@ -63,6 +92,10 @@ A change recorded again, under a new rule version, facts file or category purcha
 - **Outside the stated text:** every quoted term says the token is outside.
 - **Within:** the token fits at least one quoted term.
 - **No call:** no categorical term, a token the facts don't cover, or a term the code can't test.
+
+Before an agent deposits, these become one answer: **hold** if anything queued or lent now is Outside, **no call** if anything is No call, otherwise **go ahead** (`src/decide.ts`).
+
+By 9 Nov, Proviso had recorded 21 distinct queued changes. 16 were on vaults whose text names nothing a token can be checked against, 2 were Outside (К3's AERO and VVV), and 3 were No call because a token or a term couldn't be placed. Most curators' texts promise nothing a depositor could hold them to.
 
 ## Limits
 
@@ -104,4 +137,4 @@ PROVISO_URL=http://localhost:8080 node bin/proviso.ts queued
 
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` turn on alerts to one public Telegram channel: each new outside result, and later whether it took effect or was withdrawn. `PUBLIC_URL` sets the check links (default https://proviso.timidan.xyz). `node --env-file=.env src/telegram.ts "text"` sends a test message.
 
-`/mcp` serves the same data to agents: `queued_now`, `search_vaults`, `vault`, `check_result` and `live_check`. `agent/deposit-check.ts` is a yield agent that pays for a check through Kite Passport before it deposits; it works once Kite lists the host.
+`/mcp` serves the same data to agents: `queued_now`, `search_vaults`, `vault`, `wallet`, `check_result`, `deposit_check` and `live_check`. `agent/deposit-check.ts` is a yield agent that pays for a check through Kite Passport before it deposits, and answers hold, no call or go ahead; Passport will pay the host once Kite lists it.

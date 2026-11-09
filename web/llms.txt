@@ -9,12 +9,13 @@ A queued cap is permission to lend, not an allocation. A result compares words w
 - MCP server, Streamable HTTP, free, no key: https://proviso.timidan.xyz/mcp
   - Claude Code: `claude mcp add --transport http proviso https://proviso.timidan.xyz/mcp`
   - Codex: `codex mcp add proviso --url https://proviso.timidan.xyz/mcp`
-  - Tools: `queued_now`, `search_vaults`, `vault`, `wallet`, `check_result`, `live_check` (one live run per vault per minute)
+  - Tools: `queued_now`, `search_vaults`, `vault`, `wallet`, `check_result`, `deposit_check` (HOLD, NO CALL or GO AHEAD before depositing), `live_check` (live tools: one run per vault per minute)
 - Wallet page, free: `https://proviso.timidan.xyz/wallets/<address>` lists the Morpho Vault V2s a wallet holds, what each vault's text promises, changes still waiting and anything lent outside it.
 - Paid check, no rate limit: `POST https://proviso.timidan.xyz/api/check` with `{"chainId": 1 | 8453 | 747474, "vault": "0x..."}`
   - $0.02 over x402 v2. The 402 reply lists `accepts`: USDC on Base (eip155:8453), USDC.e on the Kite chain (eip155:2366), pieUSD on Kite testnet (eip155:2368).
   - Resend with the signed payment in `PAYMENT-SIGNATURE`. The payment settles only once the check is ready; any reply other than 200 costs nothing.
   - The reply holds `vault`, `steps`, `results` (queued changes) and `lent` (what the vault lends against now), each with a verdict and the quoted clause.
+- On OpenServ's x402 Agent Market: "Proviso vault check", $0.02 in USDC on Base, https://platform.openserv.ai/workspace/paywall/08aad2b0042a454f842a1975bcf9fcbf. Send `{"vault": "0x...", "chain": "base"}` as the payload; it answers HOLD, NO CALL or GO AHEAD.
 - Record, free: `GET https://proviso.timidan.xyz/history.jsonl`, one hash-linked JSON entry per line.
 
 ## Verdicts
