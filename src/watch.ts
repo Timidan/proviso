@@ -1,11 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
-import { createHash, randomUUID } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { vaults, queued, afterWait, logos, type Vault, type Change, type Cap, type AfterWait } from './morpho.ts';
-import { extract, checkRules, judge, say, MODEL, RULE_VERSION, type Rule } from './rules.ts';
+import { vaults, queued, afterWait, logos, type Vault, type Change, type Cap, type AfterWait, type Queue } from './morpho.ts';
+import { termsFor, storedTerms, confirmFor, binding, judge, say, RULE_VERSION, type Rule, type Terms } from './rules.ts';
 import { changeKey } from './data.ts';
 import { alerts } from './telegram.ts';
+import { categoriesFor as recordFor, placed as isPlaced, GECKO_NETWORK } from './kite.ts';
 
 const MIN_USD = 500_000;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -18,7 +18,7 @@ const db = new DatabaseSync('data/proviso.db');
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS vaults(chain INT, address TEXT, name TEXT, curator TEXT, network TEXT, asset TEXT, decimals INT, PRIMARY KEY(chain, address));
 CREATE TABLE IF NOT EXISTS runs(at TEXT, vaults INT);
-CREATE TABLE IF NOT EXISTS caps(chain INT, vault TEXT, cap_id TEXT, kind TEXT, token TEXT, token_address TEXT, absolute TEXT, relative TEXT, allocation TEXT, PRIMARY KEY(chain, vault, cap_id));
+CREATE TABLE IF NOT EXISTS caps(chain INT, vault TEXT, cap_id TEXT, kind TEXT, token TEXT, token_address TEXT, absolute TEXT, relative TEXT, allocation TEXT, total TEXT, PRIMARY KEY(chain, vault, cap_id));
 CREATE TABLE IF NOT EXISTS texts(hash TEXT, chain INT, vault TEXT, first_seen TEXT, text TEXT, PRIMARY KEY(hash, chain, vault));
 CREATE TABLE IF NOT EXISTS rules(key TEXT PRIMARY KEY, text_hash TEXT, at TEXT, model TEXT, rules TEXT, dropped TEXT, usage TEXT);
 CREATE TABLE IF NOT EXISTS verdicts(hash TEXT PRIMARY KEY, prev TEXT, key TEXT UNIQUE, at TEXT, entry TEXT);
@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS outcomes(verdict TEXT PRIMARY KEY, cap_id TEXT, state
 CREATE TABLE IF NOT EXISTS categories(token TEXT PRIMARY KEY, coin_id TEXT, categories TEXT, at TEXT, payments TEXT, coin TEXT);`);
 // The bought CoinGecko reply is kept whole (homepage included) so the issuer-page step doesn't buy it again.
 try { db.exec('ALTER TABLE categories ADD COLUMN coin TEXT'); } catch { /* already there */ }
+// The vault's total assets beside its caps, so the pages leave out dust by the same rule as the check (aboveDust in morpho.ts).
+try { db.exec('ALTER TABLE caps ADD COLUMN total TEXT'); } catch { /* already there */ }
 
 // Append one entry to the hash-linked record, after the current head.
 function append(key: string, fields: { at: string; [k: string]: unknown }) {
@@ -36,65 +38,31 @@ function append(key: string, fields: { at: string; [k: string]: unknown }) {
   appendFileSync('data/record.jsonl', JSON.stringify({ hash, entry: JSON.parse(entry) }) + '\n');
 }
 
-let calls = 0;
-// Rules for one text version: from the table, else one SERV call. A failed call stores nothing and is retried next run.
-async function rulesFor(text: string, textHash: string): Promise<Rule[]> {
-  const key = sha(`${textHash}|${RULE_VERSION}`);
-  const row = db.prepare('SELECT rules FROM rules WHERE key=?').get(key) as { rules: string } | undefined;
-  if (row) return JSON.parse(row.rules);
-  calls++;
-  const { raw, usage } = await extract(text);
-  if (raw === null) throw new Error('SERV reply was not JSON');
-  const { rules, dropped } = checkRules(raw, text);
-  db.prepare('INSERT INTO rules VALUES(?,?,?,?,?,?,?)').run(key, textHash, new Date().toISOString(), MODEL, JSON.stringify(rules), JSON.stringify(dropped), JSON.stringify(usage));
-  return rules;
+// Terms for one text version (termsFor in rules.ts): this rule version's, else two or three SERV reads, else an earlier version's.
+// A text whose reads fail stores nothing, isn't read again this run, keeps its earlier terms and is retried next run.
+// ponytail: at most TEXTS_PER_RUN texts read a run. On 11 Nov a text took 7 seconds at the median and 28 at the 90th percentile, with
+// 2.1 reads on average, so 8 texts take 1 to 4 minutes of a 15-minute cycle; 150 texts after a new rule version take 19 runs, near 5 hours.
+const TEXTS_PER_RUN = 8;
+let calls = 0, read = 0;
+const failed = new Set<string>();
+async function termsOf(text: string, textHash: string): Promise<Terms> {
+  const canRead = !!text.trim() && read < TEXTS_PER_RUN && !failed.has(textHash) && storedTerms(db, textHash)?.version !== RULE_VERSION;
+  if (canRead) read++;
+  const t = await termsFor(db, text, textHash, canRead);
+  calls += t.reads;
+  if (t.failed) failed.add(textHash);
+  if (!t.terms) throw new Error(t.failed ? 'SERV gave fewer than two usable reads' : 'terms not read yet: reads for this run used up');
+  return t.terms;
 }
 
-// One paid GET through Kite Passport. execFile, not a shell, so the URL is never interpreted.
-function pay(url: string) {
-  let out: any;
-  try {
-    out = JSON.parse(execFileSync('kpass', ['session', 'execute', '--url', url, '--method', 'GET', '--idempotency-key', randomUUID(), '--output', 'json'],
-      { encoding: 'utf8', timeout: 120_000 }));
-  } catch (e: any) {
-    // kpass prints its reason as JSON on stdout; the exception message only says the command failed.
-    let why: any = {};
-    try { why = JSON.parse(e.stdout); } catch { /* not JSON */ }
-    throw new Error(`kpass: ${why.error_code ?? why.code ?? ''} ${why.error ?? e.message.split('\n')[0]}`.trim());
-  }
-  const body = out.x402?.parsed_response_body;
-  if (!body) throw new Error(`${new URL(url).host} answered ${out.x402?.status_code ?? '?'}`);
-  return { body, payment: { amount: out.payment?.amount, network: out.payment?.network, tx: out.payment?.transaction_hash } };
-}
-
-// A token's CoinGecko categories, kept once found. GeckoTerminal's free API gives the token's CoinGecko id; the categories are
-// bought from x402atlas through Kite Passport. Only runs where KPASS_HOME is set (the server).
-// A failed lookup or purchase stores nothing: the change is judged without categories and tried again next run.
-type Categories = { coinId: string | null; list: string[]; at: string; payments: { amount?: string; network?: string; tx?: string }[] };
-const GECKO_NETWORK: Record<number, string> = { 1: 'eth', 10: 'optimism', 143: 'monad', 988: 'stable', 999: 'hyperevm', 4217: 'tempo', 4663: 'robinhood',
-  5042: 'arc', 8453: 'base', 42161: 'arbitrum', 747474: 'katana' };
 let bought = 0;
-async function categoriesFor(chainId: number, address: string): Promise<Categories | null> {
-  const token = `${chainId}:${address.toLowerCase()}`;
-  const row = db.prepare('SELECT coin_id, categories, at, payments FROM categories WHERE token=?').get(token) as Record<string, string> | undefined;
-  if (row) return { coinId: row.coin_id, list: JSON.parse(row.categories), at: row.at, payments: JSON.parse(row.payments) };
-  if (!process.env.KPASS_HOME || !GECKO_NETWORK[chainId]) return null;
-  try {
-    // A 404 means GeckoTerminal doesn't know the token, so it isn't listed; any other failure is retried next run.
-    const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${GECKO_NETWORK[chainId]}/tokens/${address}`, { signal: AbortSignal.timeout(20_000) });
-    if (!r.ok && r.status !== 404) throw new Error(`GeckoTerminal ${r.status}`);
-    const coinId: string | null = r.ok ? (await r.json() as any).data?.attributes?.coingecko_coin_id ?? null : null;
-    const coin = coinId ? pay(`https://coingecko.use.x402atlas.com/coin?id=${encodeURIComponent(coinId)}`) : null;
-    const c: Categories = { coinId, list: coin?.body.categories ?? [], at: new Date().toISOString(), payments: coin ? [coin.payment] : [] };
-    db.prepare('INSERT INTO categories(token, coin_id, categories, at, payments, coin) VALUES(?,?,?,?,?,?)')
-      .run(token, c.coinId, JSON.stringify(c.list), c.at, JSON.stringify(c.payments), coin ? JSON.stringify(coin.body) : null);
-    if (coin) bought++;
-    console.log(`categories | ${token} | ${coinId ?? 'not on CoinGecko, nothing bought'} | ${c.list.join(', ')} | paid ${JSON.stringify(c.payments)}`);
-    return c;
-  } catch (e) {
-    console.log(`categories not bought | ${token} | ${(e as Error).message.split('\n')[0]}`);
-    return null;
-  }
+const placed = (rules: Rule[], chainId: number, address: string) => isPlaced(facts, rules, chainId, address);
+// A token's CoinGecko record, bought once through Kite Passport (kite.ts). A failed lookup or purchase stores nothing: the change is judged
+// without categories and tried again next run.
+async function categoriesFor(chainId: number, address: string, buy = true) {
+  const c = await recordFor(db, chainId, address, { buy });
+  if (c?.bought) bought++;
+  return c;
 }
 
 // 1. Pin every text we see, once per version.
@@ -117,7 +85,7 @@ for (const { entry } of db.prepare('SELECT entry FROM verdicts').all() as { entr
   if (!targets.has(vkey(e.chainId, e.vault.address))) targets.set(vkey(e.chainId, e.vault.address), { address: e.vault.address, chainId: e.chainId, name: e.vault.name });
 }
 const list = [...targets.values()];
-const queues = new Map<string, { changes: Change[]; caps: Map<string, Cap> }>();
+const queues = new Map<string, Queue>();
 for (let i = 0; i < list.length; i += 4) {
   await Promise.all(list.slice(i, i + 4).map(async v => {
     try { queues.set(vkey(v.chainId, v.address), await queued(v)); }
@@ -144,8 +112,8 @@ for (const c of db.prepare('SELECT DISTINCT chain, vault FROM caps').all() as { 
 for (const [k, q] of queues) {
   const [chain, vault] = k.split('|');
   db.prepare('DELETE FROM caps WHERE chain=? AND vault=?').run(Number(chain), vault);
-  for (const [id, c] of q.caps) db.prepare('INSERT INTO caps VALUES(?,?,?,?,?,?,?,?,?)')
-    .run(Number(chain), vault, id, c.kind ?? '', c.token?.symbol ?? '', c.token?.address ?? '', c.absolute, c.relative, c.allocation);
+  for (const [id, c] of q.caps) db.prepare('INSERT INTO caps(chain, vault, cap_id, kind, token, token_address, absolute, relative, allocation, total) VALUES(?,?,?,?,?,?,?,?,?,?)')
+    .run(Number(chain), vault, id, c.kind ?? '', c.token?.symbol ?? '', c.token?.address ?? '', c.absolute, c.relative, c.allocation, q.total ?? null);
 }
 db.exec('COMMIT');
 
@@ -155,57 +123,71 @@ for (const v of all) for (const c of queues.get(vkey(v.chainId, v.address))?.cha
 waiting.sort((a, b) => a.c.validAt - b.c.validAt);
 
 // 3. One verdict per queued collateral change still inside its wait, recorded once per text and rule version.
+// A change judged with an earlier version's terms is recorded under that version, so the current version's terms record it again once read.
 let wrote = 0, known = 0;
-const failed = new Set<string>();
+const unread = new Set<string>();
 for (const { v, c } of waiting) {
   const textHash = sha(v.text);
-  if (failed.has(textHash)) continue;
+  if (unread.has(textHash)) continue;
   try {
-    const rules = await rulesFor(v.text, textHash);
-    // Categories are bought only when the text names an asset class. They join the key, so a later purchase records a new verdict.
-    const cats = rules.some(r => r.kind === 'asset_class') ? await categoriesFor(v.chainId, c.token.address) : null;
-    const parts = [textHash, v.chainId, v.address.toLowerCase(), c.tx, c.token.address.toLowerCase(), RULE_VERSION, factsHash];
-    if (cats) parts.push(sha(JSON.stringify(cats.list)).slice(0, 12));
+    const terms = await termsOf(v.text, textHash), rules = terms.rules;
+    // A record is bought when the text names a term the facts file can't place the token against. It joins the key, so a later
+    // purchase records a new verdict.
+    const cats = rules.length ? await categoriesFor(v.chainId, c.token.address, !placed(rules, v.chainId, c.token.address)) : null;
+    const parts = [textHash, v.chainId, v.address.toLowerCase(), c.tx, c.token.address.toLowerCase(), terms.version, factsHash];
+    if (cats) parts.push(sha(JSON.stringify([cats.list, cats.coinId, cats.symbol, cats.homepage])).slice(0, 12));
     const key = sha(parts.join('|'));
     if (db.prepare('SELECT 1 FROM verdicts WHERE key=?').get(key)) { known++; continue; }
-    const call = judge(rules, v.text, c.token, v.chainId, facts, cats?.list);
+    const call = judge(rules, v.text, c.token, v.chainId, facts, cats?.list, cats && { id: cats.coinId, symbol: cats.symbol, homepage: cats.homepage });
     append(key, { at: new Date().toISOString(), vault: { name: v.name, address: v.address }, curator: v.curator, chain: v.chain, chainId: v.chainId,
       verdict: call.verdict, clause: call.clause, reason: call.reason, statement: say(call, c.token.symbol),
       token: c.token, tx: c.tx, functions: c.functions, caps: c.caps, validFrom: new Date(c.validAt * 1000).toISOString(),
-      textHash, ruleVersion: RULE_VERSION, facts: factsHash, model: MODEL,
+      textHash, ruleVersion: terms.version, facts: factsHash, model: terms.model,
       ...(cats ? { categories: { source: cats.coinId ? 'CoinGecko, bought through Kite Passport' : 'Not listed on CoinGecko', coinId: cats.coinId, list: cats.list, at: cats.at,
-        tx: cats.payments[0]?.tx ?? null } } : {}) });
+        tx: cats.payments[0]?.tx ?? null, ...(cats.name ? { name: cats.name, symbol: cats.symbol, homepage: cats.homepage } : {}) } } : {}) });
     wrote++;
     console.log(`${call.verdict} | ${v.name} | ${c.token.symbol} | valid ${new Date(c.validAt * 1000).toISOString()} | ${c.tx} | ${call.clause || call.reason}`);
   } catch (e) {
-    failed.add(textHash);
+    unread.add(textHash);
     console.log(`no verdict | ${v.name} | ${c.token.symbol} | ${(e as Error).message}`);
   }
 }
 
-// 3b. Terms for every vault lending against collateral, so the pages can compare what it lends against now.
-// ponytail: at most 20 new texts a run, so the first run after a new rule version doesn't hold up the 15-minute cycle.
-let termed = 0;
-for (const v of all) {
-  if (termed >= 20) break;
+// 3b. Terms for every vault lending against collateral, so the pages can compare what it lends against now, within the run's reads.
+// Vaults in the record, or whose stored terms put collateral lent or with a cap in effect outside, are read first; then the largest (vaults() is
+// largest first). ponytail: "outside" here skips check.ts's dust and market-cap tests, so a few vaults move up that the check wouldn't hold.
+const inRecord = new Set((db.prepare('SELECT entry FROM verdicts').all() as { entry: string }[]).map(r => { const e = JSON.parse(r.entry); return vkey(e.chainId, e.vault.address); }));
+const holds = (v: Vault) => {
+  const rules = storedTerms(db, sha(v.text))?.rules ?? [];
+  return rules.length > 0 && [...(queues.get(vkey(v.chainId, v.address))?.caps.values() ?? [])].some(c => {
+    if (c.kind !== 'Collateral' || !c.token || !(Number(c.allocation) > 0 || (Number(c.absolute) > 0 && Number(c.relative) > 0))) return false;
+    const row = db.prepare('SELECT coin_id, categories, coin FROM categories WHERE token=?').get(`${v.chainId}:${c.token.address.toLowerCase()}`) as { coin_id: string | null; categories: string; coin: string | null } | undefined;
+    const coin = row?.coin_id ? { id: row.coin_id, ...JSON.parse(row.coin ?? '{}') } : null;
+    return judge(rules, v.text, c.token, v.chainId, facts, row && JSON.parse(row.categories), coin).verdict === 'outside';
+  });
+};
+const first = new Set(all.filter(v => inRecord.has(vkey(v.chainId, v.address)) || holds(v)));
+for (const v of [...all].sort((a, b) => Number(first.has(b)) - Number(first.has(a)))) {
+  if (read >= TEXTS_PER_RUN) break;
   const textHash = sha(v.text);
-  if (failed.has(textHash) || db.prepare('SELECT 1 FROM rules WHERE key=?').get(sha(`${textHash}|${RULE_VERSION}`))) continue;
+  if (!v.text.trim() || failed.has(textHash) || storedTerms(db, textHash)?.version === RULE_VERSION) continue;
   if (![...(queues.get(vkey(v.chainId, v.address))?.caps.values() ?? [])].some(c => c.kind === 'Collateral' && Number(c.allocation) > 0)) continue;
-  try { await rulesFor(v.text, textHash); termed++; }
-  catch (e) { failed.add(textHash); console.log(`no terms | ${v.name} | ${(e as Error).message}`); }
+  try { await termsOf(v.text, textHash); }
+  catch (e) { console.log(`no terms | ${v.name} | ${(e as Error).message}`); }
 }
 
-// 3c. Categories for collateral a vault lends against now, when its text names an asset class and the facts file doesn't give the
-// token's class. Bought once per token, like a queued token's.
+// 3c. The record for collateral a vault lends against now or has a cap in effect for, when its text names a term and the facts file
+// doesn't place the token. Bought once per token, like a queued token's.
 // ponytail: at most 20 lookups a run, so the first runs work through the backlog (about 80 tokens) a few minutes at a time.
 let looked = 0;
 for (const v of all) {
   if (looked >= 20) break;
-  const row = db.prepare('SELECT rules FROM rules WHERE key=?').get(sha(`${sha(v.text)}|${RULE_VERSION}`)) as { rules: string } | undefined;
-  if (!GECKO_NETWORK[v.chainId] || !row || !(JSON.parse(row.rules) as Rule[]).some(r => r.kind === 'asset_class')) continue;
+  const rules: Rule[] = storedTerms(db, sha(v.text))?.rules ?? [];
+  if (!GECKO_NETWORK[v.chainId] || !rules.length) continue;
   for (const c of queues.get(vkey(v.chainId, v.address))?.caps.values() ?? []) {
     const token = c.token?.address?.toLowerCase();
-    if (c.kind !== 'Collateral' || !(Number(c.allocation) > 0) || !token || facts.tokens[`${v.chainId}:${token}`]?.class) continue;
+    // ponytail: a cap in effect here skips check.ts's market-cap test, so a few more tokens are bought than strictly needed.
+    if (c.kind !== 'Collateral' || !(Number(c.allocation) > 0 || (Number(c.absolute) > 0 && Number(c.relative) > 0)) || !token || placed(rules, v.chainId, token)) continue;
     if (db.prepare('SELECT 1 FROM categories WHERE token=?').get(`${v.chainId}:${token}`) || looked >= 20) continue;
     looked++;
     await categoriesFor(v.chainId, token);
@@ -240,6 +222,21 @@ for (const r of recorded) {
   db.prepare('INSERT INTO outcomes VALUES(?,?,?,?,?) ON CONFLICT(verdict) DO UPDATE SET cap_id=excluded.cap_id, state=excluded.state, checked=excluded.checked, cap=excluded.cap')
     .run(r.hash, capId, state, new Date().toISOString(), JSON.stringify(cap ?? null));
 }
-db.prepare('INSERT INTO runs VALUES(?,?)').run(seen, all.length);
+// 5. The second pass a go ahead needs (confirmFor in rules.ts), made ahead of time for tracked vaults whose text gives a term, so a
+// visitor's check doesn't wait for it. Texts with no term get theirs when a check with a rule first needs it.
+// ponytail: CONFIRMS_PER_RUN texts a run, two to four SERV calls each, so about 70 texts take a few hours after a new rule version.
+const CONFIRMS_PER_RUN = 6;
+let confirmed = 0;
+for (const v of all) {
+  if (confirmed >= CONFIRMS_PER_RUN) break;
+  const hash = sha(v.text), terms = storedTerms(db, hash);
+  if (!terms?.rules.length || !binding(terms.rules).length) continue;
+  const c = await confirmFor(db, v.text, hash, terms.rules, true).catch(() => ({ confirmed: undefined, reads: 0 }));
+  if (!c.reads) continue;
+  confirmed++; calls += c.reads;
+  console.log(`second pass | ${v.name} | ${!c.confirmed ? 'no two answers agreed' : c.confirmed.safe ? 'clear' : `the text says more: ${c.confirmed.words}`}`);
+}
+// Vaults read means read: a vault whose queue Morpho didn't return this run isn't counted.
+db.prepare('INSERT INTO runs VALUES(?,?)').run(seen, all.filter(v => queues.has(vkey(v.chainId, v.address))).length);
 await alerts(db, seen);
-console.log(`vaults ${all.length}, new texts ${pinned}, queued changes ${waiting.length}, already recorded ${known}, new verdicts ${wrote}, after the wait ${moved}, SERV calls ${calls}, categories bought ${bought}`);
+console.log(`vaults ${all.length}, new texts ${pinned}, queued changes ${waiting.length}, already recorded ${known}, new verdicts ${wrote}, after the wait ${moved}, texts read ${read}, SERV calls ${calls}, categories bought ${bought}`);

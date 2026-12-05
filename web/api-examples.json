@@ -1,5 +1,5 @@
 {
-  "note": "Real replies, kept as examples for the /api page. 402 captured 9 Nov 2026 on proviso.timidan.xyz, 200 captured 7 Nov 2026 for RockawayX USPC ecosystem vault; the payment response is the first settled check, 6 Nov 2026. The 400 reply was captured too; 404, 502 and 503 are the exact bodies src/api.ts sends (502 with an example reason).",
+  "note": "Real replies, kept as examples for the /api page. 402 captured 9 Nov 2026 on proviso.timidan.xyz, less a payment option since removed. The 200 body was captured 10 Nov 2026 for the К3 cbMaxxxing USDC vault on Base by running the same check the paid route runs (checkVault, no model call), with \"purchases\" added as the current code returns it for this vault: every one of its tokens is placed by the facts file, so nothing is bought; its answer is HOLD because AERO and VVV have caps in effect and are outside the stated text. The payment response is the first settled check, 6 Nov 2026. The 400 body is the exact message src/data.ts sends for a vault named wrongly; 404, 502 and 503 are the exact bodies src/api.ts sends (502 with an example reason). The policy example is the same vault checked on 10 Nov 2026 with a caller's rule, trimmed to two tokens' reasons and one lent token; its terms were read by SERV once and kept. The MCP payment-required reply is what deposit_check and live_check return to an agent that has not paid, from 25 November 2026 (FREE_UNTIL in src/data.ts), for the same vault.",
   "required": {
     "x402Version": 2,
     "error": "Payment required: $0.02 in USDC on Base or USDC.e on the Kite chain.",
@@ -32,49 +32,54 @@
           "name": "Bridged USDC (Kite AI)",
           "version": "2"
         }
-      },
-      {
-        "scheme": "exact",
-        "network": "eip155:2368",
-        "amount": "20000000000000000",
-        "asset": "0x38129cf4CE5E183eFF248F42A7D345Bb1B47621A",
-        "payTo": "0xdFd9945E82aE729deabDB0C1d57a16fb884CAD83",
-        "maxTimeoutSeconds": 120,
-        "extra": {
-          "name": "pieUSD",
-          "version": "1"
-        }
       }
     ]
   },
   "reply": {
-    "at": "2026-11-07T00:27:46.822Z",
+    "at": "2026-11-10T17:37:15.778Z",
     "vault": {
-      "name": "RockawayX USPC ecosystem vault",
-      "address": "0x195B3a57dd0480534c84A5607a52a92304fA81f2",
-      "chainId": 1,
-      "chain": "Ethereum",
-      "curator": "RockawayX",
+      "name": "К3 cbMaxxxing USDC",
+      "address": "0x0548A36028FFdc7D5aaA7A182f0d1FE0264F5A5C",
+      "chainId": 8453,
+      "chain": "Base",
+      "curator": "K3 Capital",
       "asset": {
         "symbol": "USDC",
         "decimals": 6
       },
-      "text": "The RockawayX USPC vault allows users to earn interest on USDC by lending against USPC collateral on Morpho. USPC is the ERC-4626 wrapper for iUSPC a tokenized structured note issued by Shift Capital."
+      "text": "The vault aims to maximize depositors returns by lending USDC to markets collateralized by CB-issued wrappers. Allocations follow borrow demand with supply caps limiting exposure to any single market."
     },
-    "textHash": "e7657a4deef07a8d1fa3e4a15f696d738afcb3e5ac4dd95d18104b0d62426cff",
+    "textHash": "21298ed2cd09ced95eec222d94e1312d7cb0ee2402ec7703accbc08e4ba5ceec",
     "pinnedAt": "2026-11-02T23:18:03.495Z",
     "model": "gpt-6-luna-serv-kronos",
     "ruleVersion": 4,
+    "answer": "HOLD",
+    "message": "HOLD: AERO, VVV are outside the vault's stated text. The vault can lend against AERO, VVV now, with no further wait.",
+    "reasons": [
+      "Cap in effect, nothing lent yet, Outside the stated text: AERO (“CB-issued wrappers”)",
+      "Cap in effect, nothing lent yet, Outside the stated text: VVV (“CB-issued wrappers”)",
+      "Lent now, Within: cbBTC (“CB-issued wrappers”)",
+      "Lent now, Within: cbLTC (“CB-issued wrappers”)",
+      "Lent now, Within: cbZEC (“CB-issued wrappers”)",
+      "Lent now, Within: cbADA (“CB-issued wrappers”)",
+      "Lent now, Within: cbXRP (“CB-issued wrappers”)",
+      "Lent now, Within: cbETH (“CB-issued wrappers”)",
+      "Lent now, Within: cbDOGE (“CB-issued wrappers”)",
+      "Lent now, Within: cbHYPE (“CB-issued wrappers”)",
+      "A cap increase waits 3 days before it can take effect."
+    ],
+    "wait": 259200,
+    "through": [],
     "steps": [
       {
         "label": "Read the text and the queue from Morpho",
         "by": "Code",
-        "detail": "0 collateral cap increases queued"
+        "detail": "0 collateral cap increases queued · a cap increase waits 3 days"
       },
       {
         "label": "Pinned the text",
         "by": "Code",
-        "detail": "Unchanged since 2026-11-02 23:18 UTC, sha256 e7657a4deef0"
+        "detail": "Unchanged since 2026-11-02 23:18 UTC, sha256 21298ed2cd09"
       },
       {
         "label": "Pulled out the terms",
@@ -84,38 +89,126 @@
       {
         "label": "Checked every quote is in the text",
         "by": "Code",
-        "detail": "“USPC collateral” found word for word"
+        "detail": "“CB-issued wrappers” found word for word"
       },
       {
         "label": "Compared what it lends against now",
         "by": "Code",
-        "detail": "2 collateral tokens with money lent: 1 outside, 0 within, 1 no call"
+        "detail": "8 collateral tokens with money lent: 0 outside, 8 within, 0 no call"
+      },
+      {
+        "label": "Compared caps in effect with nothing lent",
+        "by": "Code",
+        "detail": "2 collateral tokens it can lend against with no further wait: 2 outside, 0 within, 0 no call"
       }
     ],
     "results": [],
-    "lent": [
+    "permitted": [
       {
         "verdict": "outside",
-        "clause": "USPC collateral",
+        "clause": "CB-issued wrappers",
         "reason": "token does not match any quoted term",
+        "token": {
+          "symbol": "AERO",
+          "address": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee"
+        },
+        "allocation": "0"
+      },
+      {
+        "verdict": "outside",
+        "clause": "CB-issued wrappers",
+        "reason": "token does not match any quoted term",
+        "token": {
+          "symbol": "VVV",
+          "address": "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf"
+        },
+        "allocation": "0"
+      }
+    ],
+    "lent": [
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
         "token": {
           "symbol": "cbBTC",
           "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"
         },
-        "allocation": "112467947297"
+        "allocation": "966941833"
       },
       {
-        "verdict": "no_call",
-        "clause": "USPC collateral",
-        "reason": "token not in the facts file",
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
         "token": {
-          "symbol": "USPC",
-          "address": "0xbF4e3fbE8B60062A00C7a6B1D97d0d49c2971A19"
+          "symbol": "cbLTC",
+          "address": "0xcb17C9Db87B595717C857a08468793f5bAb6445F"
         },
-        "allocation": "10854127897186"
+        "allocation": "10686"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbZEC",
+          "address": "0xB2000000000000000000008501b13360000cb2EC"
+        },
+        "allocation": "13271356556"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbADA",
+          "address": "0xcbADA732173e39521CDBE8bf59a6Dc85A9fc7b8c"
+        },
+        "allocation": "13444717424"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbXRP",
+          "address": "0xcb585250f852C6c6bf90434AB21A00f02833a4af"
+        },
+        "allocation": "3679336696909"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbETH",
+          "address": "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22"
+        },
+        "allocation": "14758"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbDOGE",
+          "address": "0xcbD06E5A2B0C65597161de254AA074E489dEb510"
+        },
+        "allocation": "2495368083"
+      },
+      {
+        "verdict": "within",
+        "clause": "CB-issued wrappers",
+        "reason": "token matches a quoted term",
+        "token": {
+          "symbol": "cbHYPE",
+          "address": "0xB200000000000000000000451d033a5000cb479e"
+        },
+        "allocation": "278474463"
       }
     ],
-    "modelCalls": 0
+    "modelCalls": 0,
+    "purchases": []
   },
   "settled": {
     "success": true,
@@ -125,16 +218,91 @@
   },
   "errors": {
     "400": {
-      "error": "chainId must be 1, 8453 or 747474, and vault a 0x address."
+      "error": "Send \"chain\": ethereum or 1, op mainnet or 10, monad or 143, stable or 988, hyperevm or 999, tempo mainnet or 4217, robinhood chain or 4663, arc or 5042, base or 8453, arbitrum one or 42161, katana or 747474; and \"address\": the vault's full 0x address (40 hex characters)."
     },
     "404": {
-      "error": "No Morpho Vault V2 at this address on this chain. No payment was taken."
+      "error": "No Morpho vault at this address on this chain. No payment was taken."
     },
     "502": {
       "error": "The check failed, so no payment was taken: Morpho 502"
     },
     "503": {
       "error": "Payments are not set up on this server yet."
+    }
+  },
+  "policy": {
+    "request": {
+      "chain": "base",
+      "address": "0x0548A36028FFdc7D5aaA7A182f0d1FE0264F5A5C",
+      "policy": "I only lend against BTC, ETH and their wrappers."
+    },
+    "reply": {
+      "answer": "HOLD",
+      "message": "HOLD: AERO, VVV are outside the vault's stated text. AERO, VVV, cbLTC, cbZEC, cbADA, cbXRP, cbDOGE, cbHYPE are outside your rule (“I only lend against BTC, ETH and their wrappers.”). The vault can lend against AERO, VVV now, with no further wait.",
+      "policy": {
+        "text": "I only lend against BTC, ETH and their wrappers.",
+        "hash": "16f4e530fff5db3ed2f3cf41db0dc741fc6f07013427c5e9dfa6e2490b3c24db",
+        "terms": [
+          {
+            "quote": "I only lend against BTC, ETH and their wrappers.",
+            "kind": "token_list",
+            "tokens": [
+              "BTC",
+              "ETH"
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "Lent now, Within: cbBTC (“CB-issued wrappers”)",
+        "Lent now, within your rule: cbBTC (“I only lend against BTC, ETH and their wrappers.”)",
+        "Lent now, Within: cbLTC (“CB-issued wrappers”)",
+        "Lent now, outside your rule: cbLTC (“I only lend against BTC, ETH and their wrappers.”)"
+      ],
+      "lent": [
+        {
+          "verdict": "within",
+          "clause": "CB-issued wrappers",
+          "reason": "token matches a quoted term",
+          "mine": {
+            "verdict": "outside",
+            "clause": "I only lend against BTC, ETH and their wrappers.",
+            "reason": "token does not match any quoted term"
+          },
+          "token": {
+            "symbol": "cbLTC",
+            "address": "0xcb17C9Db87B595717C857a08468793f5bAb6445F"
+          }
+        }
+      ]
+    }
+  },
+  "mcpPaymentRequired": {
+    "answer": null,
+    "paymentRequired": true,
+    "freeUntil": "2026-11-25T00:00:00Z",
+    "message": "Free live checks for agents ended on 25 November 2026. A live check for an agent now costs $0.02. Send POST https://proviso.timidan.xyz/api/check with the same chain, address and optional policy, paid over x402 in USDC on Base or USDC.e on the Kite chain, or buy \"Proviso vault check\" on OpenServ's x402 Agent Market. The tools that read the record stay free.",
+    "pay": {
+      "price": "$0.02",
+      "method": "POST",
+      "url": "https://proviso.timidan.xyz/api/check",
+      "body": {
+        "chain": 8453,
+        "address": "0x0548A36028FFdc7D5aaA7A182f0d1FE0264F5A5C"
+      },
+      "networks": [
+        {
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "token": "USD Coin"
+        },
+        {
+          "network": "eip155:2366",
+          "asset": "0x7aB6f3ed87C42eF0aDb67Ed95090f8bF5240149e",
+          "token": "Bridged USDC (Kite AI)"
+        }
+      ],
+      "market": "https://platform.openserv.ai/workspace/paywall/08aad2b0042a454f842a1975bcf9fcbf"
     }
   }
 }

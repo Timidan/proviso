@@ -1,0 +1,104 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+#root{position:absolute;inset:0;overflow:hidden;background:#483450;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+.wy-cap{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+.wy-cap .w{display:inline-block}
+#wy-card{position:absolute;left:110px;top:236px;width:1700px;height:800px;overflow:hidden;background:#0E1621}
+/* the agent's question and the live service's own reply, 9 Nov 23:14 UTC */
+#wy-term{position:absolute;left:0;top:0;width:1700px;height:800px;background:#1d1622;color:#ece3f1;font-family:'IBM Plex Mono',monospace}
+#wy-bar{position:absolute;left:0;top:0;width:1700px;height:70px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3a2f42;font:400 30px/1 'IBM Plex Mono',monospace;color:#a597ad}
+#wy-q{position:absolute;left:40px;top:104px;white-space:nowrap;font:400 44px/60px 'IBM Plex Mono',monospace;color:#fff}
+#wy-q b{color:#9fd8cf;font-weight:400}
+#wy-big{position:absolute;left:36px;top:206px;white-space:nowrap;font:500 190px/210px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em;color:#FFB2A9}
+#wy-msg{position:absolute;left:42px;top:436px;white-space:nowrap;font:400 38px/52px 'IBM Plex Mono',monospace;color:#ece3f1}
+#wy-why{position:absolute;left:42px;top:548px;white-space:nowrap;font:400 28px/42px 'IBM Plex Mono',monospace;color:#a597ad}
+#wy-note{position:absolute;left:42px;top:748px;white-space:nowrap;font:400 30px/44px 'IBM Plex Mono',monospace;color:#a597ad}
+/* the three answers it can give */
+#wy-ans{position:absolute;left:0;top:0;width:1700px;height:800px;background:#1d1622}
+.wy-row{position:absolute;left:44px;width:1612px;height:230px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3a2f42;white-space:nowrap}
+.wy-row b{font:500 150px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.wy-row span{font:400 30px/42px 'IBM Plex Mono',monospace;color:#a597ad;text-align:right}
+.wy-row span i{display:block;font:500 58px/72px 'IBM Plex Sans',sans-serif;font-style:normal;letter-spacing:-.015em;color:#FFF8FF}
+/* the price */
+#wy-price{position:absolute;inset:0;background:#483450}
+#wy-p1{position:absolute;left:112px;top:280px;white-space:nowrap;font:500 112px/150px 'IBM Plex Sans',sans-serif;letter-spacing:-.035em}
+#wy-p2{position:absolute;left:120px;top:470px;white-space:nowrap;font:500 76px/100px 'IBM Plex Sans',sans-serif;letter-spacing:-.025em;color:#E2D5E8}
+#wy-p3{position:absolute;left:124px;top:700px;white-space:nowrap;font:400 42px/56px 'IBM Plex Sans',sans-serif;color:#FFF8FF}
+#wy-p3 img{display:inline-block;height:50px;width:auto;vertical-align:-12px;margin-right:22px}
+#wy-p2 b{font-weight:500;color:#FFF8FF}
+.wy-hl2{position:relative;display:inline-grid;isolation:isolate}
+.wy-hl2>span{grid-area:1/1}
+.wy-hl2>i{position:absolute;z-index:-1;left:-.03em;right:-.03em;top:calc(50% - .36em);height:.8em;background:#F3CEFF;transform-origin:0 50%;clip-path:polygon(0 12%,1% 0,99.2% 6%,100% 30%,98.8% 100%,1.2% 94%)}
+.wy-hl2 .dk{color:#211E24}
+</style>
+<div id="root" data-composition-id="ways" data-width="1920" data-height="1080">
+  <div id="wy-c2" class="wy-cap" data-layout-allow-overlap><span class="w">Or</span> <span class="w">let</span> <span class="w">your</span> <span class="w">agent</span> <span class="w">ask.</span></div>
+  <div id="wy-c3" class="wy-cap" data-layout-allow-overlap><span class="w">Three</span> <span class="w">answers:</span></div>
+
+  <div id="wy-card" data-layout-allow-overflow>
+    <div id="wy-term">
+      <div id="wy-bar"><span>$ claude mcp add --transport http proviso https://proviso.timidan.xyz/mcp</span></div>
+      <div id="wy-q"><b>›</b> <span id="wy-qt">Should my agent deposit into К3 cbMaxxxing USDC?</span></div>
+      <div id="wy-big">Hold</div>
+      <div id="wy-msg">HOLD: AERO, VVV are outside the vault's stated text.<br>The vault can lend against AERO, VVV now, with no further wait.</div>
+      <div id="wy-why">Cap in effect, nothing lent yet, Outside the stated text: AERO (“CB-issued wrappers”)<br>Cap in effect, nothing lent yet, Outside the stated text: VVV (“CB-issued wrappers”)<br>and 8 more, Within: cbLTC, cbETH, cbBTC, cbZEC, cbADA, cbXRP, cbDOGE, cbHYPE<br>A cap increase waits 3 days before it can take effect.</div>
+      <div id="wy-note">A queued cap is permission to lend, not an allocation.</div>
+    </div>
+    <div id="wy-ans">
+      <div class="wy-row" style="top:34px"><b style="color:#FFB2A9">Hold</b><span><i>Do not deposit yet</i>Gauntlet USDC RWA · 11 Nov · cbBTC outside its own words</span></div>
+      <div class="wy-row" style="top:274px"><b style="color:#E2D5E8">No call</b><span><i>Its words name no limit</i>Uniswap USDC · 11 Nov</span></div>
+      <div class="wy-row" style="top:514px;border-bottom:0"><b style="color:#9CE2BC">Go ahead</b><span><i>All within its own words</i>Clearstar Solana Vault · 11 Nov</span></div>
+    </div>
+  </div>
+
+  <div id="wy-price" data-layout-allow-overlap data-layout-allow-occlusion>
+    <div id="wy-p1" data-layout-allow-overlap><span class="wy-hl2" id="wy-phl"><i></i><span class="lt">Free until 25 November 2026.</span><span class="dk" aria-hidden="true">Free until 25 November 2026.</span></span></div>
+    <div id="wy-p2">Then agents pay <b>$0.02</b>; the page stays free.</div>
+    <div id="wy-p3">On OpenServ’s x402 Agent Market: our own test call settled 9 Nov · Base tx 0x645d…f91f</div>
+  </div>
+</div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true});
+  var BAR=1.875, BEAT=BAR/4, A=2*BAR, P=3*BAR;
+  function words(sel,t){tl.fromTo(sel+" .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.16,ease:"power2.out",stagger:BAR/12},t);}
+  function blurIn(sel,t,d){tl.fromTo(sel,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:d||0.2,ease:"power2.out"},t);}
+  gsap.set("#wy-c2,#wy-c3,#wy-term,#wy-price,#wy-ans",{opacity:0});
+
+  // ---- bars 1-2: an agent asks; the live service's own reply prints (MCP deposit_check, 10 Nov) ----
+  var Q=0;
+  tl.set("#wy-c2",{opacity:1},Q); words("#wy-c2",Q);
+  tl.set("#wy-term",{opacity:1},Q);
+  tl.fromTo("#wy-card",{clipPath:"inset(0px 0px 0px 620px)"},{clipPath:"inset(0px 0px 0px 0px)",duration:0.35,ease:"expo.out"},Q);
+  tl.fromTo("#wy-qt",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.7,ease:"none"},Q+0.2);          // the question, typed
+  tl.fromTo("#wy-big",{opacity:0,scale:1.14,filter:"blur(10px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.3,ease:"expo.out"},Q+2.4*BEAT);
+  blurIn("#wy-msg",Q+3*BEAT);
+  tl.fromTo("#wy-why",{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)",duration:0.9,ease:"none"},Q+3.8*BEAT);
+  blurIn("#wy-note",Q+6*BEAT);
+  tl.fromTo("#wy-card",{scale:1,transformOrigin:"3% 28%"},{scale:1.16,transformOrigin:"3% 28%",duration:0.5,ease:"power2.inOut"},Q+2.2*BEAT);   // push in as the answer lands
+  tl.fromTo("#wy-card",{scale:1.16},{scale:1.22,duration:4.1*BEAT,ease:"none",immediateRender:false},Q+3.3*BEAT);
+  tl.fromTo("#wy-card",{scale:1.22},{scale:1,duration:0.3,ease:"power3.inOut",immediateRender:false},A-0.12);
+  tl.set("#wy-card",{scale:1},P);
+  tl.set("#wy-c2",{opacity:0},A); tl.set("#wy-c3",{opacity:1},A); words("#wy-c3",A-0.05);
+  tl.set("#wy-ans",{opacity:1},A);
+  tl.fromTo("#wy-ans",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.35,ease:"expo.out"},A-0.07);
+  tl.fromTo(".wy-row b",{opacity:0,scale:1.14,filter:"blur(10px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.22,ease:"expo.out",stagger:BEAT},A+0.1);
+  tl.fromTo(".wy-row span",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out",stagger:BEAT},A+0.3);
+
+  // ---- bar 4: the price ----
+  tl.set("#wy-price",{opacity:1},P);
+  tl.fromTo("#wy-p1",{scale:1.16,filter:"blur(14px)",transformOrigin:"8% 55%"},{scale:1,filter:"blur(0px)",duration:0.3,ease:"expo.out"},P);
+  tl.fromTo("#wy-phl>i",{scaleX:0},{scaleX:1,duration:0.6,ease:"power2.inOut"},P+0.4);
+  tl.fromTo("#wy-phl .dk",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.6,ease:"power2.inOut"},P+0.4);
+  tl.fromTo("#wy-phl .lt",{clipPath:"inset(0 0 0 0%)"},{clipPath:"inset(0 0 0 100%)",duration:0.6,ease:"power2.inOut"},P+0.4);
+  function slide(sel,t){tl.fromTo(sel,{opacity:0,x:-260,filter:"blur(10px)"},{opacity:1,x:0,filter:"blur(0px)",duration:0.4,ease:"expo.out"},t);}
+  slide("#wy-p2",P+2*BEAT); slide("#wy-p3",P+5*BEAT);
+
+  window.__timelines=window.__timelines||{}; window.__timelines["ways"]=tl;
+})();
+</script>
+</template>

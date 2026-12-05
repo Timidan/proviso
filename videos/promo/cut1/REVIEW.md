@@ -44,6 +44,12 @@ Status: built to a Studio preview. Not rendered. `npx hyperframes check` has 0 e
 - Checked: the record row's hash ends at x 1703, inside the 1728 title-safe edge. Nothing in the proof shot is past action-safe.
 - Still open, not in this shot's fixes: the plum headline's mono line "Recorded 2 Nov 23:18 UTC · Base · Check cef46241066c" is on screen 1.6 s, under check's 2.4 s floor for 9 words. Check's 12 px floor warning on "Step" at 0:21.75 reads the pre-zoom size; it renders at about 34 px.
 
+## Revision 5 (claim beat and end card)
+- The Telegram card is a real screenshot of the Proviso_alerts group (the connect message and the two K3 posts from the record), cropped to the card's 1000:790 shape and resized with Lanczos to 2000 x 1580 for the 4K master. It came from a 645 px wide screen capture, so its text is soft at 4K.
+- The price line now reads "Agents pay $0.02 a check on OpenServ's x402 Agent Market" and sits on the end card, under the URL, from 2.6 s into the card to the end (about 4.5 s; the floor for 11 words is 2.85 s). On the claim beat it was on screen 1.3 s.
+- Cost: the claim beat's last 2.4 s leave about 300 px empty under the MCP panel.
+- Still open: the MCP panel's two text lines hold 1.93 s, under check's 2.17 s and 2.85 s floors.
+
 ## Lasseter's twelve principles
 - Squash and stretch: skipped on purpose (rigid paper and type); the closest thing is the marker stroke stretching left to right with a ragged end.
 - Anticipation: rows and titles start 0.15-0.5 s before their bar so the hit lands on the beat; the counter crawls before expo.in rushes it.

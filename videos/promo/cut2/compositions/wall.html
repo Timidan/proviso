@@ -1,0 +1,85 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+#root{position:absolute;inset:0;overflow:hidden;background:#483450;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+/* the wall: real rows from the live /history page, read 9 Nov 21:55 UTC */
+#wl-wall{position:absolute;inset:0;overflow:hidden}
+.wl-col{position:absolute;width:560px}
+#wl-c1{left:70px;top:-100px} #wl-c2{left:680px;top:-1700px} #wl-c3{left:1290px;top:-100px}
+.wl-r{height:112px;padding:14px 0 0;border-bottom:1px solid rgba(255,248,255,.2);white-space:nowrap;overflow:hidden}
+.wl-r b{display:block;font:500 36px/44px 'IBM Plex Sans',sans-serif;letter-spacing:-.01em;color:#F5EAF8}
+.wl-r span{display:block;font:400 26px/38px 'IBM Plex Mono',monospace;color:#C9B9D2}
+.wl-r em{font-style:normal}
+.wl-r em.o{color:#FFB2A9} .wl-r em.t{color:#FFF8FF}
+#wl-box{position:absolute;left:0;top:286px;width:1250px;height:500px;background:#483450}
+#wl-n{position:absolute;left:128px;top:300px;white-space:nowrap;font:500 236px/250px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#wl-num{display:inline-block;width:1.74em;text-align:right}
+#wl-e{position:absolute;left:138px;top:580px;white-space:nowrap;font:500 124px/150px 'IBM Plex Sans',sans-serif;letter-spacing:-.025em}
+#wl-e .w{display:inline-block}
+/* the payoff: back on the engraving, the line in its clear sky */
+#wl-pay{position:absolute;inset:0;overflow:hidden;background:#F6ECDF;color:#211E24}
+#wl-plate{position:absolute;left:0;top:0;width:1920px;height:1280px}
+#wl-plate img{display:block;width:1920px;height:1280px}
+.wl-h{position:absolute;left:130px;white-space:nowrap;font:500 160px/172px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.wl-h .w{display:inline-block}
+.wl-hl{position:relative;display:inline-block;isolation:isolate}
+.wl-hl>i{position:absolute;z-index:-1;left:-.06em;right:-.06em;top:calc(50% - .31em);height:.72em;background:#EAD9EE;transform-origin:0 50%;clip-path:polygon(0 14%,1.2% 0,99% 8%,100% 30%,98.6% 100%,1.5% 92%)}
+#wl-slip{position:absolute;left:140px;top:900px;width:1640px;height:116px;display:flex;align-items:center;gap:30px;padding:0 36px;background:#F6ECDF;border:1px solid #211E24;border-radius:4px;color:#211E24;white-space:nowrap}
+#wl-slip .a{font:400 38px/1 'IBM Plex Mono',monospace}
+#wl-slip .o{font:500 40px/1 'IBM Plex Sans',sans-serif;color:#AD342B}
+#wl-slip .v{font:400 40px/1 'IBM Plex Sans',sans-serif}
+</style>
+<div id="root" data-composition-id="wall" data-width="1920" data-height="1080">
+  <div id="wl-wall" data-layout-ignore>
+    <div id="wl-c1" class="wl-col"><div class="wl-r"><b>Gauntlet USDG Premium</b><span>9 Nov 17:42 UTC · GLV [USDG-USDG] · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Flowdesk AUSD RWA Strategy</b><span>9 Nov 14:33 UTC · sUSDai · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>2 Nov 23:18 UTC · AERO · <em class="o">Outside</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC Edition</b><span>9 Nov 07:50 UTC · cbBTC · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>9 Nov 05:29 UTC · sUSDat · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>9 Nov 05:29 UTC · sUSDat · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield Instant</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>8 Nov 09:34 UTC · XAUt · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>2 Nov 23:18 UTC · VVV · <em class="o">Outside</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>7 Nov 20:08 UTC · GLV [USDG-USDG] · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Sentora RLUSD Main</b><span>7 Nov 16:46 UTC · kBTC · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 18:41 UTC · sUSDat · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 18:41 UTC · sUSDat · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Flowdesk AUSD RWA Strategy</b><span>6 Nov 17:20 UTC · sUSDai · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield Instant</b><span>6 Nov 17:20 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>6 Nov 17:20 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>5 Nov 13:39 UTC · AERO · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>6 Nov 17:20 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>6 Nov 17:20 UTC · XAUt · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>6 Nov 17:20 UTC · GLV [USDG-USDG] · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora RLUSD Main</b><span>6 Nov 17:20 UTC · kBTC · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 17:19 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 17:19 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora Huma PST Main</b><span>6 Nov 16:40 UTC · PST · <em class="t">Took effect</em></span></div></div>
+    <div id="wl-c2" class="wl-col"><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>6 Nov 17:20 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>6 Nov 17:20 UTC · XAUt · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>6 Nov 17:20 UTC · GLV [USDG-USDG] · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora RLUSD Main</b><span>6 Nov 17:20 UTC · kBTC · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 17:19 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>6 Nov 17:19 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora Huma PST Main</b><span>6 Nov 16:40 UTC · PST · <em class="t">Took effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>5 Nov 13:54 UTC · VVV · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Sentora Huma PST Main</b><span>6 Nov 15:22 UTC · PST · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Flowdesk AUSD RWA Strategy</b><span>6 Nov 14:35 UTC · sUSDai · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDC Frontier</b><span>6 Nov 06:01 UTC · sUSDai · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield Instant</b><span>5 Nov 17:12 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>5 Nov 17:12 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>5 Nov 17:12 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>5 Nov 17:12 UTC · XAUt · <em class="n">No call</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>5 Nov 14:36 UTC · AERO · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>5 Nov 17:12 UTC · GLV [USDG-USDG] · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora RLUSD Main</b><span>5 Nov 17:11 UTC · kBTC · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>5 Nov 17:11 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>5 Nov 17:11 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora Huma PST Main</b><span>5 Nov 17:10 UTC · PST · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDC Frontier</b><span>5 Nov 17:10 UTC · sUSDai · <em class="n">No call</em></span></div><div class="wl-r"><b>KPK USDC Prime</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>5 Nov 14:36 UTC · VVV · <em class="t">Took effect</em></span></div><div class="wl-r"><b>KPK USDC Yield</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>KPK USDC Prime</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div></div>
+    <div id="wl-c3" class="wl-col"><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>5 Nov 17:11 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>5 Nov 17:11 UTC · sUSDat · <em class="n">No call</em></span></div><div class="wl-r"><b>Sentora Huma PST Main</b><span>5 Nov 17:10 UTC · PST · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDC Frontier</b><span>5 Nov 17:10 UTC · sUSDai · <em class="n">No call</em></span></div><div class="wl-r"><b>KPK USDC Prime</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>5 Nov 14:36 UTC · VVV · <em class="t">Took effect</em></span></div><div class="wl-r"><b>KPK USDC Yield</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>KPK USDC Prime</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>KPK USDC Yield</b><span>5 Nov 16:09 UTC · weETH · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield Instant</b><span>5 Nov 15:23 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>5 Nov 15:23 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>5 Nov 15:23 UTC · PRIME · <em class="n">No call</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>5 Nov 15:23 UTC · XAUt · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>5 Nov 15:23 UTC · GLV [USDG-USDG] · <em class="n">No call</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>9 Nov 17:42 UTC · GLV [USDG-USDG] · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Flowdesk AUSD RWA Strategy</b><span>9 Nov 14:33 UTC · sUSDai · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>2 Nov 23:18 UTC · AERO · <em class="o">Outside</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC Edition</b><span>9 Nov 07:50 UTC · cbBTC · <em class="n">No call</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>9 Nov 05:29 UTC · sUSDat · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Flowdesk Confidential High Yield USDT</b><span>9 Nov 05:29 UTC · sUSDat · <em class="t">Took effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield Instant</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDC</b><span>8 Nov 09:34 UTC · PRIME · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>Steakhouse High Yield USDT</b><span>8 Nov 09:34 UTC · XAUt · <em class="c">Can take effect</em></span></div><div class="wl-r"><b>К3 cbMaxxxing USDC</b><span>2 Nov 23:18 UTC · VVV · <em class="o">Outside</em></span></div><div class="wl-r"><b>Gauntlet USDG Premium</b><span>7 Nov 20:08 UTC · GLV [USDG-USDG] · <em class="c">Can take effect</em></span></div></div>
+  </div>
+  <div id="wl-box" data-layout-allow-occlusion></div>
+  <div id="wl-n" data-layout-allow-overlap><span id="wl-num">151</span> vaults</div>
+  <div id="wl-e" data-layout-allow-overlap><span class="w">every</span> <span class="w">15</span> <span class="w">minutes</span></div>
+
+  <div id="wl-pay" data-layout-allow-overlap data-layout-allow-occlusion>
+    <div id="wl-plate"><img src="assets/scene-engraving-4k.webp" alt=""></div>
+    <div id="wl-h1" class="wl-h" style="top:36px"><span class="w">On</span> <span class="w">record</span></div>
+    <div id="wl-h2" class="wl-h" style="top:206px" data-layout-allow-overlap><span class="w"><span class="wl-hl" id="wl-hl"><i></i><span>2½ days</span></span></span> <span class="w">earlier</span></div>
+  </div>
+  <!-- the K3 row carries out of the wall and lands on the engraving -->
+  <div id="wl-slip" data-layout-allow-overlap><span class="a">2 Nov 23:18 UTC</span><span class="v">К3 cbMaxxxing USDC · Base</span><span class="v">VVV</span><span class="o">Outside</span><span class="a" style="margin-left:auto">cef46241066c</span></div>
+</div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true}); var $=function(s){return document.querySelector(s)};
+  function cam(cx,cy,s){return {x:960-cx*s,y:540-cy*s,scale:s}}
+  var PAY=2.4, END=4.8;
+
+  // ---- the wall: three columns of the record run past at constant speed ----
+  tl.fromTo("#wl-c1",{y:0},{y:-1690,duration:2.6,ease:"none"},0);
+  tl.fromTo("#wl-c2",{y:0},{y:1510,duration:2.6,ease:"none"},0);
+  tl.fromTo("#wl-c3",{y:0},{y:-1870,duration:2.6,ease:"none"},0);
+  // the words stay still: the number counts up, the second line lands
+  var o={v:0};
+  function fmt(){var e=$("#wl-num"); if(e) e.textContent=Math.round(o.v);}
+  tl.fromTo(o,{v:0},{v:151,duration:0.6,ease:"power3.out",onUpdate:fmt,onStart:fmt,onReverseComplete:fmt},0);
+  tl.fromTo("#wl-n",{scale:1.1,transformOrigin:"0 60%"},{scale:1,duration:0.35,ease:"expo.out"},0);
+  tl.fromTo("#wl-e .w",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.15,ease:"power2.out",stagger:0.08},0.5);
+
+  // ---- out: the wall thins, the K3 row carries across, the ground cuts to the engraving ----
+  tl.fromTo("#wl-wall",{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)",duration:0.26,ease:"power3.in"},PAY-0.26);
+  tl.fromTo("#wl-n,#wl-e",{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(10px)",duration:0.18,ease:"power3.in",immediateRender:false},PAY-0.2);
+  tl.fromTo("#wl-slip",{x:1900,filter:"blur(12px)"},{x:0,filter:"blur(0px)",duration:0.55,ease:"expo.out"},PAY-0.22);
+  gsap.set("#wl-pay",{opacity:0}); tl.set("#wl-pay",{opacity:1},PAY); tl.set("#wl-box",{opacity:0},PAY);
+
+  // ---- the payoff ----
+  tl.fromTo("#wl-plate",Object.assign({transformOrigin:"0 0"},cam(922,622,1.045)),Object.assign({duration:END-PAY,ease:"none"},cam(998,618,1.045)),PAY);
+  tl.fromTo("#wl-h1 .w",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:0.15,ease:"power2.out",stagger:0.08},PAY-0.04);
+  tl.fromTo("#wl-h2 .w",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:0.15,ease:"power2.out",stagger:0.1},PAY+0.2);
+  tl.fromTo("#wl-hl>i",{scaleX:0},{scaleX:1,duration:0.45,ease:"power3.out"},PAY+0.75);
+
+  window.__timelines=window.__timelines||{}; window.__timelines["wall"]=tl;
+})();
+</script>
+</template>

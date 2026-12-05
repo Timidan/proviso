@@ -1,0 +1,57 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+#root{position:absolute;inset:0;overflow:hidden;background:#483450;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+.hd-shot{position:absolute;inset:0;overflow:hidden}
+.hd-cap{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+.hd-cap .w{display:inline-block}
+/* A: the answer */
+#hd-in{position:absolute;inset:0}
+#hd-hero{position:absolute;left:104px;top:110px;white-space:nowrap;font:500 520px/540px 'IBM Plex Sans',sans-serif;letter-spacing:-.04em}
+.hd-hl2{position:relative;display:inline-grid;isolation:isolate}
+.hd-hl2>span{grid-area:1/1}
+.hd-hl2>i{position:absolute;z-index:-1;left:-.03em;right:-.03em;top:calc(50% - .34em);height:.78em;background:#F3CEFF;transform-origin:0 50%;clip-path:polygon(0 12%,1% 0,99.2% 6%,100% 30%,98.8% 100%,1.2% 94%)}
+.hd-hl2 .dk{color:#AD342B}
+#hd-why{position:absolute;left:130px;top:676px;white-space:nowrap;font:500 104px/124px 'IBM Plex Sans',sans-serif;letter-spacing:-.025em}
+#hd-why2{position:absolute;left:134px;top:806px;white-space:nowrap;font:400 48px/64px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+#hd-src{position:absolute;left:136px;top:880px;white-space:nowrap;font:400 40px/56px 'IBM Plex Mono',monospace;color:#E2D5E8}
+</style>
+<div id="root" data-composition-id="hold" data-width="1920" data-height="1080">
+
+  <!-- one bar: the answer for Gauntlet USDC RWA, on the first drop -->
+  <div id="hd-a" class="hd-shot" style="background:#483450;color:#FFF8FF">
+    <div id="hd-in">
+      <div id="hd-hero" data-layout-allow-overlap><span class="hd-hl2" id="hd-hhl"><i></i><span class="lt">Hold.</span><span class="dk" aria-hidden="true">Hold.</span></span></div>
+      <div id="hd-why">Do not deposit yet.</div>
+      <div id="hd-why2">cbBTC is outside the vault’s stated text.</div>
+      <div id="hd-src">Gauntlet USDC RWA · live check · 11 Nov</div>
+    </div>
+  </div>
+
+</div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true}); var $=function(s){return document.querySelector(s)};
+  function cam(cx,cy,s){return {x:960-cx*s,y:540-cy*s,scale:s}}
+  var BAR=1.875;
+  // ---- A: "Hold." slams on the drop, with a shake; the highlighter turns it red ----
+  tl.fromTo("#hd-hero",{scale:1.2,filter:"blur(16px)",transformOrigin:"10% 55%"},{scale:1,filter:"blur(0px)",duration:0.3,ease:"expo.out"},0);
+  var sh={p:0};
+  function shake(){var t=sh.p*0.4,a=14*Math.exp(-9*t); var e=$("#hd-in"); if(e) gsap.set(e,{x:a*Math.sin(t*78),y:a*0.6*Math.sin(t*61+1)});}
+  tl.fromTo(sh,{p:0},{p:1,duration:0.4,ease:"none",onUpdate:shake,onStart:shake,onReverseComplete:shake},0);
+  tl.fromTo("#hd-hhl>i",{scaleX:0},{scaleX:1,duration:0.6,ease:"power2.inOut"},0.45);
+  tl.fromTo("#hd-hhl .dk",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.6,ease:"power2.inOut"},0.45);
+  tl.fromTo("#hd-hhl .lt",{clipPath:"inset(0 0 0 0%)"},{clipPath:"inset(0 0 0 100%)",duration:0.6,ease:"power2.inOut"},0.45);
+  tl.fromTo("#hd-why",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.25,ease:"power2.out"},0.3);
+  tl.fromTo("#hd-why2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.25,ease:"power2.out"},0.55);
+  tl.fromTo("#hd-src",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.25,ease:"power2.out"},0.75);
+
+  // the bar holds: the answer drifts back a little so the frame is never dead still
+  tl.fromTo("#hd-in",{scale:1},{scale:0.97,transformOrigin:"10% 50%",duration:BAR-0.45,ease:"none",immediateRender:false},0.45);
+  window.__timelines=window.__timelines||{}; window.__timelines["hold"]=tl;
+})();
+</script>
+</template>

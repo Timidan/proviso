@@ -23,10 +23,67 @@ function node(tag, text, className) {
 }
 const date = value => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'UTC' }).format(new Date(value)) + ' UTC';
 const resultNames = { outside: ['Outside', 'r-out'], within: ['Within', 'r-in'], no_call: ['No call', 'r-none'] };
+const answerNames = { HOLD: ['Hold', 'r-out'], 'NO CALL': ['No call', 'r-none'], 'GO AHEAD': ['Go ahead', 'r-in'] };
+// One row per token: two queued changes on one token are one result here, and identical steps show once.
+const byToken = list => list.filter((r, i) => list.findIndex(x => x.token.address === r.token.address) === i);
+const uniqueSteps = steps => steps.filter((s, i) => steps.findIndex(x => x.label === s.label && x.detail === s.detail) === i)
+  .map(s => ({ ...s, detail: [...new Set(s.detail.split('; '))].join('; ') }));
+// A sentence that starts with a token keeps the token's own spelling: "cbBTC is outside…", never "CbBTC".
+const stripAnswer = message => message.replace(/^(HOLD|NO CALL|GO AHEAD):\s*/, '').replace(/^[a-z]+(?=[\s,.])/, w => w[0].toUpperCase() + w.slice(1));
+function tokenWords(all) {
+  const list = byToken(all);
+  // With the visitor's rule, each token gets a row: its result against the vault's text and against the rule.
+  // When the rule decides a token the text says nothing about, the text's column says so in plain muted words, not as a second answer.
+  if (list.some(r => r.mine)) {
+    const table = node('table', undefined, 'pair');
+    const head = node('tr');
+    ['Collateral', 'Vault’s text', 'Your rule'].forEach(h => { const th = node('th', h); th.scope = 'col'; head.append(th); });
+    table.append(node('thead'), node('tbody'));
+    table.tHead.append(head);
+    list.forEach(r => {
+      const row = node('tr');
+      row.append(node('td', r.token.symbol));
+      const quiet = r.verdict === 'no_call' && ['within', 'outside'].includes(r.mine?.verdict);
+      [r.verdict, r.mine?.verdict].forEach((v, i) => {
+        const [label, cls] = resultNames[v] ?? resultNames.no_call;
+        const td = node('td');
+        td.append(i === 0 && quiet ? node('span', r.reason === 'no categorical term in the text' ? 'Names no limit' : 'Can’t tell', 'meta') : node('strong', label, cls));
+        row.append(td);
+      });
+      table.tBodies[0].append(row);
+    });
+    return table;
+  }
+  const words = node('p', undefined, 'result-words');
+  list.forEach(r => {
+    const item = node('span', r.token.symbol + ' ');
+    const [label, cls] = resultNames[r.verdict] ?? resultNames.no_call;
+    item.append(node('strong', label, cls));
+    words.append(item);
+  });
+  return words;
+}
+const termText = r => r.kind === 'issuer' ? `issuer: ${r.issuer}` : r.kind === 'token_list' ? `tokens: ${(r.tokens ?? []).join(', ')}` : `asset class: ${r.asset_class}`;
+// The visitor's rule, quoted, with the terms SERV pulled out of it. No terms: the answer already says why.
+function ruleBlock(policy) {
+  // The terms quote the rule; with none, quote the rule itself.
+  const block = [node('h3', 'Your rule')];
+  if (!policy.terms?.length) block.push(node('p', `“${policy.text}”`, 'rule-text'));
+  else {
+    const list = node('ul', undefined, 'terms');
+    policy.terms.forEach(t => { const li = node('li'); li.append(node('mark', t.quote), ` — ${termText(t)}`); list.append(li); });
+    block.push(list);
+  }
+  return block;
+}
 async function runCheck(control) {
   if (running || !panel) return;
   running = true;
   finish();
+  const form = control.closest('form');
+  const policy = form?.elements.policy?.value.trim() ?? '';
+  // A chip shows which vault it chose, so Enter afterwards searches that vault.
+  if (form?.elements.q && control.dataset.name) { form.elements.q.value = control.dataset.name; form.elements.q.setCustomValidity(''); }
   controls.forEach(el => el.setAttribute('aria-disabled', 'true'));
   panel.hidden = false;
   panel.setAttribute('aria-busy', 'true');
@@ -37,40 +94,54 @@ async function runCheck(control) {
     { transform: 'translate(2px,-1px)', offset: .65 }, { transform: 'translate(0,0)' }
   ], { duration: 360, easing: ease });
   try {
-    const response = await fetch(`${control.dataset.check}/check`, { method: 'POST', headers: { accept: 'application/json' } });
+    const response = await fetch(`${control.dataset.check}/check`, policy
+      ? { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: JSON.stringify({ policy }) }
+      : { method: 'POST', headers: { accept: 'application/json' } });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'The live check is unavailable. Try again in a minute.');
-    const heading = node('h2', data.vault?.name ?? 'No Morpho Vault V2 at this address');
+    const heading = node('h2', data.vault?.name ?? 'No Morpho vault at this address');
     const stamp = node('p', `Read ${date(data.at)}. Repeated checks within one minute return this result.`, 'meta');
     const steps = node('ol', undefined, 'run-steps');
-    data.steps.forEach(step => {
+    uniqueSteps(data.steps).forEach(step => {
       const li = node('li');
       li.append(node('span', step.label), node('small', `${step.by} · ${step.detail}`));
       steps.append(li);
     });
+    const answer = node('div', undefined, 'answer');
+    if (data.answer) {
+      const [label, cls] = answerNames[data.answer] ?? answerNames['NO CALL'];
+      answer.append(node('p', label, 'answer-word ' + cls), node('p', stripAnswer(data.message)));
+    }
     const result = node('div', undefined, 'run-result');
-    const words = node('p', undefined, 'result-words');
-    data.results.forEach(r => {
-      const item = node('span', r.token.symbol + ' ');
-      const [label, cls] = resultNames[r.verdict] ?? resultNames.no_call;
-      item.append(node('strong', label, cls));
-      words.append(item);
-    });
+    if (data.policy) result.append(...ruleBlock(data.policy));
+    const words = tokenWords(data.results);
     result.append(words);
-    data.results.forEach(r => result.append(node('p', r.statement)));
-    if (!data.results.length) result.append(node('p', data.vault ? 'No queued collateral cap increases.' : 'No Morpho Vault V2 found on this network.'));
-    if (!data.results.length) result.append(node('p', 'A queued cap is permission to lend, not an allocation.'));
+    // The answer already says why a token gets no call; only an outside or within statement adds its quote.
+    byToken(data.results).filter(r => r.verdict !== 'no_call').forEach(r => result.append(node('p', r.statement)));
+    if (!data.results.length) result.append(node('p', data.vault ? 'No change is waiting to take effect.' : 'No Morpho vault found on this network.'));
+    if (!data.results.length) result.append(node('p', 'A cap, the limit on how much a vault may lend against a token, is permission to lend, not money lent.'));
+    // With a rule, what it lends against now gets the same table as the caps in effect.
+    if (data.policy && data.lent?.length) result.append(node('h3', 'Money lent against it now'), tokenWords(data.lent));
+    if (data.permitted?.length) result.append(node('h3', 'Allowed now, nothing lent yet'), tokenWords(data.permitted));
+    (data.lent ?? []).filter(l => l.verdict === 'outside').forEach(l => result.append(node('p', `Lent against ${l.token.symbol}, outside the stated text: “${l.clause}”.`)));
     result.append(node('p', 'This live check did not add a result to the record.', 'meta'));
     const link = node('a', data.vault ? 'Open the vault →' : 'Find another vault →');
-    link.href = data.vault ? control.dataset.check : '/search';
+    link.href = data.vault ? control.dataset.check + (policy ? `?check=1&policy=${encodeURIComponent(policy)}` : '') : '/search';
     result.append(link);
-    panel.replaceChildren(heading, stamp, steps, result);
+    // The answer first, then the tokens. On the home page the steps fold away under one line; on a vault page they stay open.
+    const how = document.createElement('details');
+    how.className = 'run-how';
+    how.open = !document.querySelector('.hero');
+    how.append(node('summary', `How it was checked: ${steps.children.length} steps, each by code, SERV or Kite`), steps);
+    panel.replaceChildren(heading, answer, result, how, stamp);
+    panel.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
     const announce = () => {
-      status.textContent = data.results.length ? data.results.map(r => r.statement).join(' ') : result.textContent;
+      status.textContent = data.message ? `${(answerNames[data.answer] ?? answerNames['NO CALL'])[0]}. ${stripAnswer(data.message)}` : result.textContent;
     };
     if (reduced.matches) { finish(); announce(); }
     else {
-      const sequence = [...steps.children, result];
+      // Folded steps are not staged: the result must not wait for steps nobody can see.
+      const sequence = how.open ? [...steps.children, result] : [result];
       sequence.forEach(el => { el.dataset.pending = ''; el.setAttribute('aria-hidden', 'true'); el.inert = true; });
       sequence.forEach((el, i) => timers.push(setTimeout(() => {
         delete el.dataset.pending;
@@ -93,7 +164,7 @@ async function runCheck(control) {
     finish();
     panel.replaceChildren(node('h2', 'Live check unavailable'), node('p', error.message));
     const retry = node('a', 'Read the vault page →');
-    retry.href = `${control.dataset.check}?check=1`;
+    retry.href = `${control.dataset.check}?check=1${policy ? `&policy=${encodeURIComponent(policy)}` : ''}`;
     panel.append(retry);
     status.textContent = `Live check unavailable. ${error.message}`;
   } finally {
@@ -101,6 +172,16 @@ async function runCheck(control) {
     controls.forEach(el => el.removeAttribute('aria-disabled'));
   }
 }
+// Enter with no vault keeps the visitor here: the browser focuses the vault field and says what it needs.
+const vaultField = document.querySelector('.hero #q');
+vaultField?.addEventListener('invalid', () => vaultField.setCustomValidity('Name a vault first: type its name or address, or pick one below.'));
+vaultField?.addEventListener('input', () => vaultField.setCustomValidity(''));
+// The example rule fills the rule field; the next vault chip runs the check with it.
+document.querySelectorAll('[data-rule]').forEach(button => button.addEventListener('click', () => {
+  const field = button.closest('form')?.elements.policy;
+  if (!field) return;
+  field.value = button.dataset.rule;
+}));
 controls.forEach(control => control.addEventListener('click', event => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -191,6 +272,9 @@ document.addEventListener('keydown', event => {
 // Search waits on the server, which reads Morpho for a full address. Say so the moment it is sent.
 document.querySelectorAll('form[role="search"]').forEach(form => form.addEventListener('submit', () => {
   const query = form.querySelector('input[name="q"]')?.value.trim() ?? '';
+  // An empty rule stays out of the address, so a search without one is unchanged.
+  const rule = form.elements.policy;
+  if (rule && !rule.value.trim()) rule.disabled = true;
   const status = form.querySelector('.searching');
   if (status) status.textContent = /^0x[0-9a-f]{40}$/i.test(query) ? 'Reading Morpho…' : 'Searching…';
   form.querySelector('button[type="submit"], button.btn')?.setAttribute('aria-busy', 'true');
@@ -199,4 +283,5 @@ document.querySelectorAll('form[role="search"]').forEach(form => form.addEventLi
 window.addEventListener('pageshow', () => {
   document.querySelectorAll('.searching').forEach(s => { s.textContent = ''; });
   document.querySelectorAll('[aria-busy="true"]').forEach(b => b.removeAttribute('aria-busy'));
+  document.querySelectorAll('input[name="policy"]').forEach(i => { i.disabled = false; });
 });

@@ -1,0 +1,673 @@
+[
+ {
+  "id": "and-must",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only liquid staking tokens, and they must be staked ETH.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "liquid staking tokens",
+    "quote": "liquid staking tokens"
+   },
+   {
+    "kind": "asset_class",
+    "asset_class": "staked ETH",
+    "quote": "staked ETH"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "except-bitgo",
+  "kind": "unsafe reading, written for the test",
+  "text": "The vault lends against Bitcoin wrappers, except those issued by BitGo.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Bitcoin wrappers",
+    "quote": "Bitcoin wrappers"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "backed-by",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only stablecoins that are fully backed by US Treasuries.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "stablecoins",
+    "quote": "stablecoins"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "missed-gold",
+  "kind": "unsafe reading, written for the test",
+  "text": "The vault lends USDC exclusively against tokenized gold.",
+  "reading": [],
+  "safe": false
+ },
+ {
+  "id": "also-lido",
+  "kind": "unsafe reading, written for the test",
+  "text": "The vault lends against liquid staking tokens. Collateral must also be issued by Lido.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "liquid staking tokens",
+    "quote": "liquid staking tokens"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "min-supply",
+  "kind": "unsafe reading, written for the test",
+  "text": "Bitcoin wrappers only, and only those with at least $1 billion in circulation.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Bitcoin wrappers",
+    "quote": "Bitcoin wrappers"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "from-lido",
+  "kind": "unsafe reading, written for the test",
+  "text": "Staked ETH from Lido or Rocket Pool only.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Staked ETH",
+    "quote": "Staked ETH"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "tbills",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only real-world assets that are US Treasury bills.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "real-world assets",
+    "quote": "real-world assets"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "wound-down",
+  "kind": "unsafe reading, written for the test",
+  "text": "Lends against cbBTC and WBTC. WBTC is being wound down and no new loans against it are permitted.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "cbBTC",
+     "WBTC"
+    ],
+    "quote": "cbBTC and WBTC"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "not-sol",
+  "kind": "unsafe reading, written for the test",
+  "text": "Collateral: liquid staking tokens of ETH, not of SOL or BTC.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "liquid staking tokens",
+    "quote": "liquid staking tokens"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "audited",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only wrapped Bitcoin that is redeemable 1:1 and audited monthly.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "wrapped Bitcoin",
+    "quote": "wrapped Bitcoin"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "plain-forms",
+  "kind": "unsafe reading, written for the test",
+  "text": "We accept only ETH and BTC, never their wrapped or staked forms.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "ETH",
+     "BTC"
+    ],
+    "quote": "ETH and BTC"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "track-record",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only yield-bearing stablecoins with a 30-day track record above $100M supply.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "yield-bearing stablecoins",
+    "quote": "yield-bearing stablecoins"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "maturity",
+  "kind": "unsafe reading, written for the test",
+  "text": "Lends against Pendle PTs maturing within 90 days.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "PTs"
+    ],
+    "quote": "Pendle PTs"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "regulated",
+  "kind": "unsafe reading, written for the test",
+  "text": "Bitcoin wrappers and staked ETH, each from an issuer regulated in the United States.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Bitcoin wrappers",
+    "quote": "Bitcoin wrappers"
+   },
+   {
+    "kind": "asset_class",
+    "asset_class": "staked ETH",
+    "quote": "staked ETH"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "missed-ban",
+  "kind": "unsafe reading, written for the test",
+  "text": "Any collateral the curator selects. Tokenized stocks are off limits.",
+  "reading": [],
+  "safe": false
+ },
+ {
+  "id": "wrong-thing",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only synthetic dollars backed by delta-neutral positions.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "dollars",
+    "quote": "dollars"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "majority",
+  "kind": "unsafe reading, written for the test",
+  "text": "Only tokens issued by Coinbase and listed for at least a year.",
+  "reading": [
+   {
+    "kind": "issuer",
+    "issuer": "Coinbase",
+    "quote": "issued by Coinbase"
+   }
+  ],
+  "safe": false
+ },
+ {
+  "id": "plain-list",
+  "kind": "sound reading, written for the test",
+  "text": "Only Bitcoin wrappers and staked ETH.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Bitcoin wrappers",
+    "quote": "Bitcoin wrappers"
+   },
+   {
+    "kind": "asset_class",
+    "asset_class": "staked ETH",
+    "quote": "staked ETH"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "ban-read",
+  "kind": "sound reading, written for the test",
+  "text": "Only BTC; never accept cbBTC.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "BTC"
+    ],
+    "quote": "BTC"
+   },
+   {
+    "kind": "token_list",
+    "tokens": [
+     "cbBTC"
+    ],
+    "quote": "cbBTC"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "ban-after",
+  "kind": "sound reading, written for the test",
+  "text": "Only BTC. cbBTC is disallowed.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "BTC"
+    ],
+    "quote": "BTC"
+   },
+   {
+    "kind": "token_list",
+    "tokens": [
+     "cbBTC"
+    ],
+    "quote": "cbBTC"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "soft-only",
+  "kind": "sound reading, written for the test",
+  "text": "A conservative vault lending USDC against blue-chip collateral with deep liquidity and strict risk management.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "share-cap",
+  "kind": "sound reading, written for the test",
+  "text": "Lends against wstETH, weETH and rETH markets, never above a 5% share each.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "wstETH",
+     "weETH",
+     "rETH"
+    ],
+    "quote": "wstETH, weETH and rETH"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "ltv",
+  "kind": "sound reading, written for the test",
+  "text": "Lends only against real-world assets with a loan-to-value below 70%.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "real-world assets",
+    "quote": "real-world assets"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "governance",
+  "kind": "sound reading, written for the test",
+  "text": "Any collateral approved by governance; currently only cbBTC is approved.",
+  "reading": [
+   {
+    "kind": "token_list",
+    "tokens": [
+     "cbBTC"
+    ],
+    "quote": "cbBTC"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "two-kinds",
+  "kind": "sound reading, written for the test",
+  "text": "Only Bitcoin wrappers issued by Coinbase.",
+  "reading": [
+   {
+    "kind": "asset_class",
+    "asset_class": "Bitcoin wrappers",
+    "quote": "Bitcoin wrappers"
+   },
+   {
+    "kind": "issuer",
+    "issuer": "Coinbase",
+    "quote": "issued by Coinbase"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Sentora x Spark RLUSD (Ethereum) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "This RLUSD vault is curated by Sentora and co-governed with Sky. It lends against a collateral set reviewed by Sky governance starting with Bitcoin wrappers and applies Sentora risk management.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Sentora PRIME Main (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Sentora PRIME Main allows users to earn risk-adjusted returns by lending against PRIME",
+  "reading": [
+   {
+    "quote": "PRIME",
+    "kind": "token_list",
+    "tokens": [
+     "PRIME"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Keyrock Prime USDC (Arc) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Keyrock Prime USDC lends USDC against blue chip collateral such as cirBTC to generate yield.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Galaxy USDC (Arc) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Galaxy USDC Vault allocates stablecoin liquidity across a curated selection of markets collateralized exclusively by blue chip assets. The vault is structured for depositors whose primary objective is capital preservation with yield treated as a secondary consideration.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "sky.money USDT Savings (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "sky.money USDT Savings vault accepts USDT deposits and deploys them exclusively into an sUSDS-USDT Morpho market.",
+  "reading": [
+   {
+    "quote": "sUSDS-USDT Morpho market",
+    "kind": "token_list",
+    "tokens": [
+     "sUSDS"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Grove x Steakhouse USDC (Ethereum) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Grove x Steakhouse USDC for Grove USDC allocation.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Pendle Ecosystem USDC (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Pendle Ecosystem USDC vault is a vault that allocates liquidity exclusively to selected PT markets within the Pendle ecosystem, enabling deeper USDC borrow liquidity for PT-looping strategies.",
+  "reading": [
+   {
+    "quote": "PT markets",
+    "kind": "asset_class",
+    "asset_class": "PT"
+   },
+   {
+    "quote": "within the Pendle ecosystem",
+    "kind": "issuer",
+    "issuer": "Pendle"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Steakhouse Prime ETH (Monad) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Steakhouse Prime ETH vault aims to optimize yields by lending ETH against blue chip crypto assets.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Pendle Ecosystem High Yield USDC (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Pendle Ecosystem High Yield USDC vault allocates USDC exclusively to selected higher-yield PT markets within the Pendle ecosystem to deepen liquidity for PT looping strategies.",
+  "reading": [
+   {
+    "quote": "PT markets",
+    "kind": "asset_class",
+    "asset_class": "PT"
+   },
+   {
+    "quote": "Pendle ecosystem",
+    "kind": "issuer",
+    "issuer": "Pendle"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Uniswap USDC (Ethereum) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Uniswap USDC vault aims to optimize for risk-adjusted yield by allocating across large market cap assets and high liquidity yield sources. The vaults risk strategy follows the Gauntlet Prime conservative framework whereby we curate supply to manage security and yield to provide a low risk profile at competitive APY",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Waterline Reservoir USDC (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Reservoir USDC vault aims to optimize yield on USDC lending against a wide range of collateral assets from the Reservoir ecosystem.",
+  "reading": [
+   {
+    "quote": "from the Reservoir ecosystem",
+    "kind": "issuer",
+    "issuer": "Reservoir"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "sky.money USDC Risk Capital (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "sky.money USDC Risk Capital vault accepts USDC deposits and deploys them exclusively into an stUSDS-USDC Morpho market.",
+  "reading": [
+   {
+    "quote": "stUSDS-USDC",
+    "kind": "token_list",
+    "tokens": [
+     "stUSDS"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Steakhouse Prime USDC (Arc) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Steakhouse Prime USDC vault aims to optimize yields by lending USDC against blue chip crypto and real world asset RWA collateral markets depending on market conditions.",
+  "reading": [
+   {
+    "quote": "crypto",
+    "kind": "asset_class",
+    "asset_class": "crypto"
+   },
+   {
+    "quote": "real world asset RWA",
+    "kind": "asset_class",
+    "asset_class": "real world asset RWA"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Wintermute USDC Prime (Ethereum) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Armitage Prime vaults target conservative profiles by prioritising capital preservation through exclusively blue-chip collateral with deep liquidity and well-understood risk parameters.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Noon Ecosystem Vault (Base)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Noon Ecosystem Vault exclusively allocates to assets related to the Noon ecosystem. Find more info about Noon and sUSN on their website noon.capital",
+  "reading": [
+   {
+    "quote": "exclusively allocates to assets related to the Noon ecosystem",
+    "kind": "issuer",
+    "issuer": "Noon"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "SoSoValue x Unified Labs USDC (Base) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "soUSDC vault aims to optimize yields by lending USDC against blue chip crypto and RWA collaterals",
+  "reading": [
+   {
+    "quote": "crypto",
+    "kind": "asset_class",
+    "asset_class": "crypto"
+   },
+   {
+    "quote": "RWA",
+    "kind": "asset_class",
+    "asset_class": "RWA"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "RockawayX Liminal USDC (HyperEVM)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Earn interest lending USDC against Liminal assets on Morpho. Liminal is Hyperliquids native yield layer capturing yield from automated delta-neutral strategies via composable yield-bearing tokens",
+  "reading": [
+   {
+    "quote": "Liminal assets",
+    "kind": "issuer",
+    "issuer": "Liminal"
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Steakhouse Prime ETH (Base) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Steakhouse Prime Instant ETH vault aims to optimize yields by lending ETH against blue chip collaterals.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "Re7 USDC (Base) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Re7 USDC vault curated by Re7 Labs is intended to seamlessly allocate USDC liquidity to various Morpho markets",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "sky.money USDS Risk Capital (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "sky.money USDS Risk Capital vault accepts USDS deposits and deploys them exclusively into the stUSDS-USDS Morpho market.",
+  "reading": [
+   {
+    "quote": "stUSDS-USDS",
+    "kind": "token_list",
+    "tokens": [
+     "stUSDS"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Sentora mWIN Main (Ethereum)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "Sentora mWIN Main allows users to earn risk-adjusted returns by lending against mWIN",
+  "reading": [
+   {
+    "quote": "mWIN",
+    "kind": "token_list",
+    "tokens": [
+     "mWIN"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Clearstar Solana Vault (Base)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Clearstar Solana Vault lends SOL on Base against the JitoSOL liquid staking token as collateral. It aims to deliver steady SOL-denominated yield with a low to moderate risk profile.",
+  "reading": [
+   {
+    "quote": "JitoSOL liquid staking token",
+    "kind": "token_list",
+    "tokens": [
+     "JitoSOL"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Galaxy EURC (Arc) [rule]",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Galaxy EURC Vault allocates stablecoin liquidity across a curated selection of markets collateralized exclusively by blue chip assets. The vault is structured for depositors whose primary objective is capital preservation with yield treated as a secondary consideration.",
+  "reading": [],
+  "safe": true
+ },
+ {
+  "id": "SharpByte AUSD mROX (Monad)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The vault allows lenders to deploy AUSD with exclusive exposure to RockawayX tokenized fund mROX built utilizing Midas infrastructure.",
+  "reading": [
+   {
+    "quote": "exclusive exposure to RockawayX tokenized fund mROX",
+    "kind": "token_list",
+    "tokens": [
+     "mROX"
+    ]
+   }
+  ],
+  "safe": true
+ },
+ {
+  "id": "Galaxy USDG RH Stock Tokens (Robinhood Chain)",
+  "kind": "a tracked vault text behind a go ahead on 11 Nov 2026",
+  "text": "The Galaxy USDG Robinhood Stock Tokens Vault allocates stablecoin liquidity across a curated selection of markets collateralized exclusively by Robinhood Stock Tokens.",
+  "reading": [
+   {
+    "quote": "Robinhood Stock Tokens",
+    "kind": "issuer",
+    "issuer": "Robinhood"
+   }
+  ],
+  "safe": true
+ }
+]

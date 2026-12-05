@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      html,body{width:1920px;height:1080px;overflow:hidden;background:#F6ECDF}
+      #root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#F6ECDF}
+      .scene{position:absolute;inset:0;width:100%;height:100%}
+    </style>
+  </head>
+  <body>
+    <!-- 39.6 s at 100 BPM: beat 0.6 s, bar 2.4 s. Scene starts are bar or half-bar lines. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="39.6" data-width="1920" data-height="1080">
+      <div id="open" class="scene" data-composition-id="open" data-composition-src="compositions/open.html" data-start="0" data-duration="7.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="wait" class="scene" data-composition-id="wait" data-composition-src="compositions/wait.html" data-start="7.2" data-duration="9.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="proof" class="scene" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="16.8" data-duration="9.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="wall" class="scene" data-composition-id="wall" data-composition-src="compositions/wall.html" data-start="26.4" data-duration="4.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="claim" class="scene" data-composition-id="claim" data-composition-src="compositions/claim.html" data-start="31.2" data-duration="3.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="endcard" class="scene" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="34.8" data-duration="4.8" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- One track cut in three so its own shape plays the arc: mid section, sparse opening pulse, then its drop. File bars sit at 0.015 + 2.4 n. -->
+      <audio id="music-a" src="assets/bgm/track.mp3" data-start="0" data-duration="7.2" data-media-start="19.215" data-track-index="10" data-volume="1.3" data-fade-in="0.05" data-fade-out="0.08"></audio>
+      <audio id="music-b" src="assets/bgm/track.mp3" data-start="7.2" data-duration="4.2" data-media-start="2.415" data-track-index="10" data-volume="1" data-fade-in="0.05" data-fade-out="0.03"></audio>
+      <audio id="music-c" src="assets/bgm/track.mp3" data-start="12" data-duration="27.6" data-media-start="38.415" data-track-index="10" data-fade-out="1.2" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;params&quot;:{&quot;limit&quot;:-1.5}}]}" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.95},{&quot;t&quot;:21.6,&quot;v&quot;:0.95},{&quot;t&quot;:22.8,&quot;v&quot;:0.78},{&quot;t&quot;:27.6,&quot;v&quot;:0.78}]}]}"></audio>
+      <audio id="sfx-paper" src="assets/sfx/paper.mp3" data-start="0.5" data-duration="0.4" data-track-index="11" data-volume="3.9"></audio>
+      <audio id="sfx-riser" src="assets/sfx/riser.mp3" data-start="11.653" data-duration="0.42" data-track-index="11" data-volume="0.8"></audio>
+      <audio id="sfx-impact" src="assets/sfx/impact.mp3" data-start="11.944" data-duration="2.1" data-track-index="12" data-volume="0.42"></audio>
+      <audio id="sfx-paper2" src="assets/sfx/paper.mp3" data-start="29.55" data-duration="0.4" data-track-index="11" data-volume="3.9"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].to({}, { duration: 39.6 }, 0);
+    </script>
+  </body>
+</html>

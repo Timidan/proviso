@@ -1,0 +1,194 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#1D1622;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+.spot{position:absolute;left:0;top:0;width:1100px;height:1100px;margin:-550px 0 0 -550px;border-radius:50%;background:radial-gradient(closest-side,#3A2C43,rgba(58,44,67,0))}
+.cam{position:absolute;inset:0;transform-origin:0 0}
+.shot{position:absolute;transform-origin:0 0;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.07)}
+.crop{position:absolute;overflow:hidden;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0}
+.cap{position:absolute;left:110px;top:118px;width:640px;font:500 54px/68px 'IBM Plex Sans',sans-serif;letter-spacing:-.018em;z-index:20}
+.cap .w{display:inline-block;margin-right:.24em}
+.cap .m{position:relative;isolation:isolate;color:#FFF8FF}
+.cap .m>i{position:absolute;z-index:-1;left:-.08em;right:-.14em;top:.12em;bottom:.08em;background:#F3CEFF;transform-origin:0 50%}
+.ring{position:absolute;border:3px solid #F3CEFF;border-radius:10px;z-index:8}
+.dim{box-shadow:0 0 0 3000px rgba(12,8,16,.32)}
+.callout{position:absolute;white-space:nowrap;font:500 40px/52px 'IBM Plex Sans',sans-serif;letter-spacing:-.01em;z-index:12}
+.mono{font-family:'IBM Plex Mono',monospace}
+.small{position:absolute;white-space:nowrap;font:400 24px/34px 'IBM Plex Mono',monospace;color:#CDBFD4;z-index:12}
+.ptr{position:absolute;left:0;top:0;width:34px;height:40px;z-index:30;transform-origin:4px 3px}
+.ptr svg{position:absolute;left:0;top:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.rip{position:absolute;left:-26px;top:-27px;width:60px;height:60px;border-radius:50%;border:3px solid #F3CEFF;opacity:0}
+.code{position:absolute;background:#120D16;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;font:400 22px/34px 'IBM Plex Mono',monospace;color:#E2D5E8}
+.code .tab{position:absolute;left:0;top:0;right:0;height:62px;padding:0 26px;font:500 28px/62px 'IBM Plex Mono',monospace;color:#CDBFD4;border-bottom:1px solid #2A2030;background:#17111C}
+.code .body{position:absolute;left:0;right:0;top:62px;bottom:0;overflow:hidden}
+.code pre{position:absolute;left:28px;top:20px;right:24px;margin:0;font:inherit;white-space:pre-wrap}
+.k{color:#C792EA} .s{color:#9BE7A0} .c{color:#8E7F99} .p{color:#82AAFF}
+.hl{position:relative;isolation:isolate;color:#211E24}
+.hl>i{position:absolute;z-index:-1;left:-4px;right:-4px;top:2px;bottom:2px;background:#F3CEFF;border-radius:4px;transform-origin:0 50%}
+
+
+</style>
+<div id="root" data-composition-id="c" data-width="1920" data-height="1080">
+
+<div class="spot" id="c-spot" data-layout-allow-overflow></div>
+<div class="cam" id="c-cam">
+  <div class="code" id="call-code" style="left:800px;top:140px;width:1020px;height:610px;font:400 28px/42px 'IBM Plex Mono',monospace">
+    <div class="tab">src/rules.ts &nbsp;·&nbsp; run()</div>
+<div class="body"><pre data-layout-ignore>fetch(<span class="s">'https://inference-api.openserv.ai/v1/responses'</span>, {
+  method: <span class="s">'POST'</span>,
+  headers: { Authorization: <span class="s">`Bearer ${SERV_API_KEY}`</span>, … },
+  body: JSON.stringify({
+    <span class="hl" id="c-model"><i></i>model: graph</span>,
+    instructions: JSON.stringify(input),
+  }),
+})
+
+<span class="c"># .env</span>
+SERV_GRAPH_READ=<span id="c-id" class="p">gr_dbed505cf988bb7b</span></pre></div>
+  </div>
+  <div class="callout" id="c-chip" style="left:1250px;top:810px;opacity:0;padding:6px 22px;border-radius:40px;background:#F3CEFF;color:#211E24"><span class="mono" style="font-size:30px">gr_dbed505cf988bb7b</span></div>
+  <div class="small" id="c-same" style="left:806px;top:770px;opacity:0;font-size:30px">same key as a model call</div>
+  <img class="shot" id="c-cv" src="assets/shots/canvas1-lit.png" style="left:806px;top:70px;width:622px;height:auto;opacity:0">
+  <div class="crop" id="c-runs" style="left:1446px;top:56px;width:386px;height:700px"><img id="c-runs-i" src="assets/shots/runs-list.png" style="left:0.0px;top:0.0px;width:auto;transform:scale(1.0)"></div>
+  <div class="crop" id="c-fast" style="left:1446px;top:56px;width:386px;height:880px"><img id="c-fast-i" src="assets/shots/run-fast.png" style="left:0.0px;top:0.0px;width:auto;transform:scale(1.0)"></div>
+  <div class="crop" id="c-slow" style="left:1446px;top:56px;width:386px;height:900px;opacity:0">
+    <img id="c-slow-top" src="assets/shots/run-slow-top.png" style="left:0;top:0;width:386px">
+    <img id="c-slow-bot" src="assets/shots/run-slow-bottom.png" style="left:0;top:591px;width:386px;clip-path:inset(72px 0 0 0)">
+  </div>
+  <div class="ring dim" id="c-r1" style="opacity:0"></div>
+  <div class="ring" id="c-r2" style="opacity:0"></div>
+  <div class="ring" id="c-d1" style="opacity:0"></div>
+  <div class="ring" id="c-cv-as" style="opacity:0;border-color:#8B93FF"></div>
+  <div class="callout" id="c-cost" style="right:94px;top:958px;opacity:0;text-align:right"><span style="color:#CDBFD4;font-weight:400">a run after the change ·</span> 9 steps · 5.2 s · $0.001</div>
+  <div class="callout" id="c-cost2" style="right:94px;top:958px;opacity:0;text-align:right"><span style="color:#CDBFD4;font-weight:400">the first run ·</span> 21 steps · 1m 11s · $0.002</div>
+  <div class="crop" id="c-model-p" style="left:800px;top:300px;width:1001px;height:462px"><img id="c-model-p-i" src="assets/shots/step-model.png" style="left:0.0px;top:0.0px;width:auto;transform:scale(1.32)"></div>
+  <div class="ring" id="c-r3" style="opacity:0"></div>
+  <div class="ptr" id="c-ptr" style="opacity:0"><svg width="34" height="40" viewBox="0 0 34 40"><path d="M4 3 L4 31 L11 24.5 L16 36 L21.5 33.6 L16.6 22.4 L26 22 Z" fill="#FFFFFF" stroke="#16101A" stroke-width="2.2" stroke-linejoin="round"/></svg><i class="rip"></i></div>
+</div>
+  <div class="callout" id="c-same-text" style="left:110px;top:420px;opacity:0">same text<br><span style="color:#CDBFD4;font-weight:400;font-size:34px">as the start</span></div>
+  <div id="bar" style="position:absolute;left:110px;top:440px;width:620px;height:26px;border-radius:13px;background:#3A2C43;opacity:0">
+    <div id="bar-fill" style="position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:13px;background:#F3CEFF;transform-origin:0 50%"></div>
+  </div>
+  <div class="callout" id="bar-l" style="left:110px;top:486px;opacity:0;font-size:44px"><span id="bar-n">0</span> s of 71 s <span style="color:#CDBFD4;font-weight:400;font-size:34px">in one step</span></div>
+  <div class="callout" id="c-sum" style="left:110px;top:570px;opacity:0;font-size:32px;line-height:46px"><span style="color:#CDBFD4;font-weight:400">assemble_rules, 6 visits</span><br><span class="mono" style="font-size:30px">7.4+14.6+8.0+19.9+7.1+8.1</span></div>
+  <div class="callout" id="c-swap" style="left:110px;top:600px;opacity:0;font-size:36px"><span id="c-old" style="position:relative;color:#CDBFD4;font-weight:400">GPT-6-Luna<i id="c-strike" style="position:absolute;left:-2px;right:-2px;top:52%;height:3px;background:#FF8F8F;transform-origin:0 50%"></i></span> &nbsp;→&nbsp; GPT-5.4 Nano, low</div>
+  <div class="callout" id="bar-l2" style="left:110px;top:486px;opacity:0;font-size:44px">7.7 s <span style="color:#CDBFD4;font-weight:400;font-size:34px">median read after</span></div>
+<div class="cap" id="capc0"><span class="w">My</span><span class="w">code</span><span class="w">calls</span><span class="w">the</span><span class="w">graph</span><span class="w">by</span><span class="w">its</span><span class="w m"><i></i>id,</span><span class="w">like</span><span class="w">a</span><span class="w">model.</span></div>
+<div class="cap" id="capc1"><span class="w">Every</span><span class="w">run</span><span class="w">shows</span><span class="w">each</span><span class="w">step,</span><span class="w">its</span><span class="w m"><i></i>time</span><span class="w">and</span><span class="w">its</span><span class="w m"><i></i>cost.</span></div>
+<div class="cap" id="capc2"><span class="w">One</span><span class="w">step</span><span class="w">only</span><span class="w">copied</span><span class="w">fields,</span><span class="w">and</span><span class="w">took</span><span class="w m"><i></i>65</span><span class="w m"><i></i>of</span><span class="w m"><i></i>71</span><span class="w m"><i></i>seconds.</span></div>
+<div class="cap" id="capc3"><span class="w">I</span><span class="w">gave</span><span class="w">that</span><span class="w">one</span><span class="w">step</span><span class="w">a</span><span class="w m"><i></i>smaller</span><span class="w m"><i></i>model.</span><span class="w">A</span><span class="w">read</span><span class="w">now</span><span class="w">takes</span><span class="w">about</span><span class="w">8</span><span class="w">seconds.</span></div>
+
+</div>
+<script>
+(function(){
+
+var tl=gsap.timeline({paused:true});
+function P(x,y){return {x:x,y:y};}
+// map a capture's pixel (px,py) through its placement {x,y,s}
+function at(pl,px,py){return P(pl.x+px*pl.s,pl.y+py*pl.s);}
+function ringBox(sel,pl,r,pad){pad=pad||6;var a=at(pl,r[0],r[1]),b=at(pl,r[2],r[3]);gsap.set(sel,{left:a.x-pad,top:a.y-pad,width:b.x-a.x+2*pad,height:b.y-a.y+2*pad});}
+function ringIn(sel,t){tl.fromTo(sel,{opacity:0,scale:1.12,transformOrigin:"50% 50%"},{opacity:1,scale:1,duration:0.28,ease:"back.out(2)"},t);}
+function ringOut(sel,t){tl.to(sel,{opacity:0,duration:0.18,ease:"power2.in"},t);}
+// pointer: travel on a slight arc with slow-in/slow-out, then press (squash) and ripple
+function move(sel,a,b,t,d){tl.fromTo(sel,{x:a.x,y:a.y},{x:b.x,duration:d,ease:"power3.inOut",immediateRender:false},t);
+  tl.fromTo(sel,{y:a.y},{y:b.y,duration:d,ease:"power2.inOut",immediateRender:false},t);}
+function click(sel,t){tl.to(sel,{scale:0.82,duration:0.07,ease:"power2.in"},t);tl.to(sel,{scale:1,duration:0.18,ease:"back.out(3)"},t+0.07);
+  tl.fromTo(sel+" .rip",{opacity:0.9,scale:0.3},{opacity:0,scale:1.4,duration:0.45,ease:"power2.out"},t+0.02);}
+var CAM={};
+function focus(sc,fx,fy,dx,dy){return {scale:sc,x:fx*(1-sc)+(dx||0),y:fy*(1-sc)+(dy||0)};}
+function camSet(sel,v){CAM[sel]=v;gsap.set(sel,v);}
+function camTo(sel,t,d,v,ease){var c=CAM[sel]||{scale:1,x:0,y:0};tl.fromTo(sel,{scale:c.scale,x:c.x,y:c.y},{scale:v.scale,x:v.x,y:v.y,duration:d,ease:ease||"none",immediateRender:false},t);CAM[sel]=v;}
+function swap(a,b,t,d){d=d||0.16;tl.to(a,{opacity:0,duration:d,ease:"none"},t);tl.fromTo(b,{opacity:0},{opacity:1,duration:d,ease:"none"},t);}
+function drift(sel,from,to,t,d){tl.fromTo(sel,from,Object.assign({duration:d,ease:"none",immediateRender:false},to),t);}
+function counter(sel,a,b,t,d,fmt){var o={v:a};function put(){var e=document.querySelector(sel);if(e)e.textContent=fmt(o.v);}
+  tl.fromTo(o,{v:a},{v:b,duration:d,ease:"power2.out",onUpdate:put,onStart:put,onReverseComplete:put},t);}
+
+
+var R={"x": 1446, "y": 56, "s": 1.0}, L={"x": 806, "y": 70, "s": 0.78}, M={x:800,y:300,s:1.32};
+gsap.set("#c-spot",{x:1200,y:520,scale:1});
+// 0-4.2: the call: the graph id goes where a model name goes
+tl.fromTo("#call-code",{opacity:0,y:60},{opacity:1,y:0,duration:0.5,ease:"expo.out"},0.0);
+tl.fromTo("#c-model>i",{scaleX:0},{scaleX:1,duration:0.35,ease:"power3.out"},0.9);
+tl.fromTo("#c-chip",{opacity:0,x:0,y:0,scale:0.9},{opacity:1,scale:1,duration:0.3,ease:"back.out(2)"},1.5);
+tl.to("#c-chip",{x:-200,y:-470,scale:0.85,duration:0.65,ease:"power3.inOut"},1.9);
+tl.to("#c-chip",{opacity:0,duration:0.15},2.55);
+tl.fromTo("#c-same",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power3.out"},2.05);
+camSet("#c-cam",focus(1,0,0));
+camTo("#c-cam",0.1,3.9,focus(1.07,1300,420));
+camTo("#c-cam",4.02,0.3,focus(1,0,0),"power3.inOut");
+camTo("#c-cam",4.35,4.0,focus(1.06,1300,480));
+camTo("#c-cam",8.4,4.05,focus(1.08,1250,400));
+camTo("#c-cam",12.48,0.3,focus(1,0,0),"power3.inOut");
+camTo("#c-cam",12.8,4.0,focus(1.16,1120,690));
+drift("#c-spot",{x:1000,y:700},{x:1550,y:350},0,4.2);
+// 4.2-8.4: every run, step by step: the list, then one run of the same vault text
+tl.to(["#call-code","#c-same"],{opacity:0,y:-40,duration:0.3,ease:"power2.in"},4.0);
+tl.fromTo("#c-cv",{opacity:0,x:-60},{opacity:1,x:0,duration:0.5,ease:"expo.out"},4.25);
+tl.fromTo("#c-runs",{opacity:0,y:60},{opacity:1,y:0,duration:0.45,ease:"expo.out"},4.35);
+tl.fromTo("#c-fast",{opacity:0,y:120,scale:0.96,transformOrigin:"50% 0%"},{opacity:1,y:0,scale:1,duration:0.45,ease:"expo.out"},5.0);
+tl.to("#c-runs",{opacity:0,y:-30,duration:0.3,ease:"power2.in"},5.1);
+ringBox("#c-r1",R,[168,70,316,94],4); ringIn("#c-r1",5.6); ringOut("#c-r1",7.0);
+tl.fromTo("#c-cost",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power3.out"},5.3);
+ringBox("#c-r2",R,[24,134,368,254],4); ringIn("#c-r2",6.2); ringOut("#c-r2",8.25);
+tl.fromTo("#c-same-text",{opacity:0},{opacity:1,duration:0.25},6.2); tl.to("#c-same-text",{opacity:0,duration:0.15},8.25);
+tl.to("#c-cost",{opacity:0,duration:0.2},8.2);
+drift("#c-spot",{x:1550,y:350},{x:1100,y:760},4.2,4.2);
+// 8.4-12.6: the first, slow run: one step's visits add up to 65 of 71 seconds
+swap("#c-fast","#c-slow",8.4,0.2);
+tl.fromTo("#c-cost2",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power3.out"},8.55); tl.to("#c-cost2",{opacity:0,duration:0.2},12.4);
+var SL={x:R.x,y:R.y,s:1};
+ringBox("#c-d1",SL,[168,70,336,94],4); ringIn("#c-d1",8.6); ringOut("#c-d1",9.3);
+ringBox("#c-cv-as",L,[37,917,356,1063],5); ringIn("#c-cv-as",8.8);
+tl.fromTo("#c-cv",{opacity:1},{opacity:0.95,duration:0.1,immediateRender:false},8.8);
+tl.fromTo("#c-slow-top",{y:0},{y:-760,duration:2.8,ease:"power1.inOut"},9.2);
+tl.fromTo("#c-slow-bot",{y:0},{y:-760,duration:2.8,ease:"power1.inOut"},9.2);
+tl.fromTo("#bar",{opacity:0,y:20},{opacity:1,y:0,duration:0.3,ease:"power3.out"},8.7);
+tl.fromTo("#bar-fill",{scaleX:0},{scaleX:65.1/71,duration:1.6,ease:"power1.inOut"},8.8);
+tl.fromTo("#c-sum",{opacity:0,y:16},{opacity:1,y:0,duration:0.35,ease:"power3.out"},9.3); tl.to("#c-sum",{opacity:0,duration:0.2},12.4);
+tl.fromTo("#bar-l",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,ease:"power3.out"},8.75);
+counter("#bar-n",0,65,8.8,1.6,function(v){return Math.round(v);});
+gsap.set("#c-slow",{clipPath:"inset(0 0 0 0)"});
+// 12.6-16.8: that one step gets a smaller model; reads drop to about 8 seconds
+tl.to("#c-slow",{opacity:0,x:40,duration:0.3,ease:"power2.in"},12.5);
+tl.to("#c-cv",{opacity:0,duration:0.3},12.55);
+tl.to("#c-cv-as",{opacity:0,duration:0.2},12.55);
+tl.fromTo("#c-model-p",{opacity:0,scale:0.6,transformOrigin:"0% 100%"},{opacity:1,scale:1,duration:0.5,ease:"expo.out"},12.7);
+tl.to(["#bar","#bar-l"],{y:0,duration:0.01},12.7);
+tl.set("#c-ptr",{opacity:1},12.9);
+move("#c-ptr",P(1500,1000),P(M.x+150*M.s,M.y+297*M.s),12.9,0.5);
+click("#c-ptr",13.45);
+ringBox("#c-r3",M,[21,281,480,314],5); ringIn("#c-r3",13.55);
+tl.to("#c-ptr",{opacity:0,duration:0.2},13.9);
+tl.fromTo("#c-swap",{opacity:0,y:16},{opacity:1,y:0,duration:0.35,ease:"power3.out"},13.3);
+tl.fromTo("#c-strike",{scaleX:0},{scaleX:1,duration:0.3,ease:"power3.out"},13.5);
+tl.to("#bar-fill",{scaleX:7.7/71,duration:0.8,ease:"expo.inOut"},13.55);
+swap("#bar-l","#bar-l2",13.62,0.18);
+ringOut("#c-r3",16.4);
+drift("#c-spot",{x:1100,y:760},{x:1600,y:420},8.4,4.2);
+drift("#c-spot",{x:1600,y:420},{x:1150,y:640},12.6,4.2);
+tl.fromTo("#capc0 .w",{opacity:0,y:22,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.34,ease:"power3.out",stagger:0.028},0.060);
+tl.fromTo("#capc0 .m>i",{scaleX:0},{scaleX:1,duration:0.32,ease:"power3.out",stagger:0.05},0.250);
+tl.fromTo("#capc0 .m",{color:"#FFF8FF"},{color:"#211E24",duration:0.2,ease:"none",stagger:0.05},0.300);
+tl.to("#capc0",{opacity:0,y:-16,filter:"blur(8px)",duration:0.2,ease:"power2.in"},3.980);
+tl.fromTo("#capc1 .w",{opacity:0,y:22,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.34,ease:"power3.out",stagger:0.028},4.260);
+tl.fromTo("#capc1 .m>i",{scaleX:0},{scaleX:1,duration:0.32,ease:"power3.out",stagger:0.05},4.450);
+tl.fromTo("#capc1 .m",{color:"#FFF8FF"},{color:"#211E24",duration:0.2,ease:"none",stagger:0.05},4.500);
+tl.to("#capc1",{opacity:0,y:-16,filter:"blur(8px)",duration:0.2,ease:"power2.in"},8.180);
+tl.fromTo("#capc2 .w",{opacity:0,y:22,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.34,ease:"power3.out",stagger:0.028},8.460);
+tl.fromTo("#capc2 .m>i",{scaleX:0},{scaleX:1,duration:0.32,ease:"power3.out",stagger:0.05},8.650);
+tl.fromTo("#capc2 .m",{color:"#FFF8FF"},{color:"#211E24",duration:0.2,ease:"none",stagger:0.05},8.700);
+tl.to("#capc2",{opacity:0,y:-16,filter:"blur(8px)",duration:0.2,ease:"power2.in"},12.380);
+tl.fromTo("#capc3 .w",{opacity:0,y:22,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.34,ease:"power3.out",stagger:0.028},12.660);
+tl.fromTo("#capc3 .m>i",{scaleX:0},{scaleX:1,duration:0.32,ease:"power3.out",stagger:0.05},12.850);
+tl.fromTo("#capc3 .m",{color:"#FFF8FF"},{color:"#211E24",duration:0.2,ease:"none",stagger:0.05},12.900);
+tl.to("#capc3",{opacity:0,y:-16,filter:"blur(8px)",duration:0.2,ease:"power2.in"},16.580);
+
+tl.to({},{duration:16.8},0);
+window.__timelines=window.__timelines||{}; window.__timelines["c"]=tl;
+})();
+</script>
+</template>

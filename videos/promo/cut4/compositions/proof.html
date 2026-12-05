@@ -1,0 +1,251 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+#root{position:absolute;inset:0;overflow:hidden;background:#483450;color:#211E24;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+/* one track of four panels; SERV Reasoning and Kite Passport each hold the frame for two bars */
+#pf-world{position:absolute;left:0;top:0;width:7680px;height:1080px}
+.pf-p{position:absolute;top:0;width:1920px;height:1080px;overflow:hidden}
+#pf-p1{left:0;background:#1D1622;color:#FFF8FF} #pf-p2{left:1920px;background:#483450;color:#FFF8FF}
+#pf-p3{left:3840px;background:#F6ECDF} #pf-p4{left:5760px;background:#FAF8FB}
+.pf-title{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;z-index:3}
+.pf-actor{position:relative;display:inline-block;isolation:isolate;padding:0 .12em;margin-left:-.12em}
+.pf-actor>i{position:absolute;z-index:-1;left:0;right:0;top:calc(50% - .34em);height:.74em;background:#F3CEFF;transform-origin:0 50%;clip-path:polygon(0 14%,1.2% 0,99% 8%,100% 30%,98.6% 100%,1.5% 92%)}
+.pf-actor>b{font-weight:500;color:#211E24}
+.pf-rest{display:inline-block}
+#pf-p3 .pf-actor>i{background:#EAD9EE}
+.pf-read{position:absolute;left:142px;top:210px;white-space:nowrap;font:400 36px/48px 'IBM Plex Mono',monospace;color:#CDBFD4;z-index:3}
+.pf-lg{display:inline-block;height:86px;width:auto;vertical-align:-17px;margin-right:32px}
+#pf-lgk{height:92px;vertical-align:-19px}
+/* each spotlight panel is a window with two layers; the camera drops from the first to the second on the bar */
+.pf-win{position:absolute;left:0;top:280px;width:1920px;height:800px;overflow:hidden}
+.pf-stack{position:absolute;left:0;top:0;width:1920px;height:1600px}
+.pf-lay{position:absolute;left:0;width:1920px;height:800px}
+/* the spotlight: a flat disc of lighter ground that moves to whatever is being shown */
+.pf-spot{position:absolute;left:0;top:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%}
+#pf-p1 .pf-spot{background:#3A2C43} #pf-p2 .pf-spot{background:#5E4769}
+/* SERV, layer A: the vault's own words, and the term found in them */
+.pf-panel{position:absolute;left:140px;top:24px;width:1640px;padding:34px 40px 38px;background:#FAF8FB;color:#211E24;font:400 54px/78px 'IBM Plex Sans',sans-serif}
+.pf-mk{position:relative;display:inline-block;isolation:isolate}
+.pf-mk>i{position:absolute;z-index:-1;left:-4px;right:-4px;top:6px;bottom:6px;background:#ead9ee;transform-origin:0 50%}
+#pf-term{position:absolute;left:140px;top:470px;white-space:nowrap;font:500 92px/120px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+#pf-term .pf-mk{color:#211E24}
+#pf-term .pf-mk>i{background:#F3CEFF}
+#pf-tsub{position:absolute;left:144px;top:610px;white-space:nowrap;font:400 40px/56px 'IBM Plex Mono',monospace;color:#CDBFD4}
+/* layer B: real use, counted */
+.pf-stat{position:absolute;top:120px;white-space:nowrap}
+.pf-stat b{display:block;font:500 210px/220px 'IBM Plex Sans',sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pf-stat span{display:block;margin-top:6px;font:400 44px/58px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+.pf-stat small{display:block;font:400 34px/48px 'IBM Plex Mono',monospace;color:#CDBFD4}
+.pf-since{position:absolute;left:144px;top:40px;white-space:nowrap;font:400 40px/56px 'IBM Plex Mono',monospace;color:#CDBFD4}
+.pf-bar{position:absolute;left:140px;width:1640px;height:160px}
+.pf-bar>i{position:absolute;left:0;top:0;width:1500px;height:160px;background:#4A3A54;transform-origin:0 50%}
+.pf-bar>b{position:absolute;left:30px;top:0;font:500 128px/160px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pf-bar>span{position:absolute;left:340px;top:0;white-space:nowrap;font:400 50px/160px 'IBM Plex Sans',sans-serif}
+.pf-on>i{background:#F3CEFF}
+.pf-on>b,.pf-on>span{color:#211E24}
+#pf-use{position:absolute;left:144px;top:560px;white-space:nowrap;font:400 40px/56px 'IBM Plex Mono',monospace;color:#CDBFD4}
+#pf-kwhy{position:absolute;left:142px;top:6px;white-space:nowrap;font:400 46px/60px 'IBM Plex Sans',sans-serif}
+#pf-kres{position:absolute;left:142px;top:486px;white-space:nowrap;font:400 52px/66px 'IBM Plex Sans',sans-serif}
+#pf-kres b{font-weight:500;color:#F3CEFF}
+#pf-rule{top:110px;width:auto;right:auto}
+.pf-rt{position:absolute;left:140px;white-space:nowrap;font:500 68px/92px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+#pf-rt1{top:300px} #pf-rt2{top:410px}
+.pf-rt .pf-mk{color:#211E24} .pf-rt .pf-mk>i{background:#F3CEFF}
+#pf-cnt{left:1240px;top:270px}
+/* Kite, layer A: the payment goes out, the facts come back */
+.pf-node{position:absolute;top:96px;width:520px;height:200px;padding:28px 34px;background:#FAF8FB;color:#211E24;border-radius:4px;white-space:nowrap}
+.pf-node b{display:block;font:500 84px/92px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.pf-node span{display:block;font:400 28px/42px 'IBM Plex Mono',monospace;color:#625B68}
+#pf-rail{position:absolute;left:660px;top:194px;width:600px;height:4px;background:#FFF8FF;transform-origin:0 50%}
+#pf-pay{position:absolute;left:660px;top:136px;width:270px;height:118px;display:grid;place-items:center;background:#F3CEFF;color:#211E24;border-radius:4px;font:400 68px/1 'IBM Plex Mono',monospace;letter-spacing:-.02em}
+.pf-fact{position:absolute;top:346px;height:104px;padding:0 32px;display:flex;align-items:center;background:#FAF8FB;color:#211E24;border-radius:4px;white-space:nowrap;font:500 52px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.01em}
+#pf-ktx{position:absolute;left:144px;top:566px;white-space:nowrap;font:400 36px/52px 'IBM Plex Mono',monospace;color:#E2D5E8}
+/* the comparison: each token against the term */
+.pf-row{position:absolute;left:140px;width:1010px;height:190px;display:flex;align-items:center;gap:34px;padding:0 34px;background:#FAF8FB;border:1px solid #211E24;border-radius:4px;color:#211E24;white-space:nowrap}
+.pf-row img{display:block;width:124px;height:124px;flex:none}
+.pf-row b{display:block;font:500 96px/104px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.pf-row span{display:block;font:400 34px/46px 'IBM Plex Mono',monospace;color:#625B68}
+.pf-res{position:absolute;left:1240px;white-space:nowrap;font:500 128px/190px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.pf-hl2{position:relative;display:inline-grid;isolation:isolate}
+.pf-hl2>span{grid-area:1/1}
+.pf-hl2>i{position:absolute;z-index:-1;left:-.05em;right:-.05em;top:calc(50% - .33em);height:.76em;background:#EAD9EE;transform-origin:0 50%;clip-path:polygon(0 12%,1% 0,99.2% 6%,100% 30%,98.8% 100%,1.2% 94%)}
+.pf-hl2 .dk{color:#AD342B}
+#pf-t4term{position:absolute;left:142px;top:270px;white-space:nowrap;font:500 52px/72px 'IBM Plex Sans',sans-serif}
+/* the break */
+.pf-ans{position:absolute;left:126px;white-space:nowrap;font:500 172px/200px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.pf-ans .w{display:inline-block}
+</style>
+<div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pf-hb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="pf-hbs" stdDeviation="0 0"/></filter></svg>
+ <div id="pf-world" data-layout-allow-overflow>
+
+  <!-- 1 SERV Reasoning, two bars: what it does on this vault, then how much it has been used -->
+  <div id="pf-p1" class="pf-p">
+    <div class="pf-title"><img class="pf-lg" id="pf-lgs" src="assets/openserv-white.svg" alt="OpenServ"><span class="pf-actor"><i id="pf-sm"></i><b>SERV Reasoning</b></span> <span class="pf-rest" id="pf-r1">finds the terms.</span></div>
+    <div class="pf-read">gpt-6-luna-serv-kronos · Shadow Agent · prompt guard</div>
+    <div class="pf-win" data-layout-allow-overflow><div class="pf-stack" id="pf-s1">
+      <div class="pf-lay" style="top:0">
+        <div class="pf-spot" id="pf-sp1"></div>
+        <div class="pf-panel">“The vault aims to maximize depositors returns by lending USDC to markets collateralized by <span class="pf-mk" id="pf-mk"><i></i>CB-issued wrappers</span>. Allocations follow borrow demand with supply caps limiting exposure to any single market.”</div>
+        <div id="pf-term" data-layout-allow-overlap><span class="pf-mk" id="pf-tq"><i></i>CB-issued wrappers</span><span id="pf-tr"> — issuer: CB</span></div>
+        <div id="pf-tsub">the term SERV found in К3’s own words</div>
+      </div>
+      <div class="pf-lay" style="top:800px">
+        <div class="pf-spot" id="pf-sp2"></div>
+        <div class="pf-since">Your rule, typed on the home page</div>
+        <div class="pf-panel" id="pf-rule">“Only <span class="pf-mk" id="pf-m1"><i></i>Bitcoin wrappers</span> and <span class="pf-mk" id="pf-m2"><i></i>staked ETH</span>.”</div>
+        <div id="pf-rt1" class="pf-rt" data-layout-allow-overlap><span class="pf-mk" id="pf-q1"><i></i>Bitcoin wrappers</span><span class="pf-rk" id="pf-k1r"> — asset class</span></div>
+        <div id="pf-rt2" class="pf-rt" data-layout-allow-overlap><span class="pf-mk" id="pf-q2"><i></i>staked ETH</span><span class="pf-rk" id="pf-k2r"> — asset class</span></div>
+        <div id="pf-use">the terms SERV found in your rule</div>
+        <div class="pf-stat" id="pf-cnt"><b id="pf-n1">160</b><span>extractions so far</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2 Kite Passport, two bars: one real purchase, then the total -->
+  <div id="pf-p2" class="pf-p">
+    <div class="pf-title"><img class="pf-lg" id="pf-lgk" src="assets/kite.svg" alt="Kite"><span class="pf-actor"><i></i><b>Passport</b></span> <span class="pf-rest" id="pf-r2">pays for the facts.</span></div>
+    <div class="pf-read">used when Proviso does not know a token</div>
+    <div class="pf-win" data-layout-allow-overflow><div class="pf-stack" id="pf-s2">
+      <div class="pf-lay" style="top:0">
+        <div class="pf-spot" id="pf-sp3"></div>
+        <div id="pf-kwhy">RockawayX Midas USDC Prime lends against <span class="pf-mk" style="color:#211E24"><i style="background:#F3CEFF"></i>prime BTC and ETH collateral</span></div>
+        <div class="pf-node" style="left:140px"><b>Proviso</b><span>needs the facts on WETH</span></div>
+        <div id="pf-rail"></div>
+        <div class="pf-node" style="left:1260px"><b>x402atlas</b><span>a seller in Kite’s catalog</span></div>
+        <div id="pf-pay">$0.005</div>
+        <div id="pf-f1" class="pf-fact" style="left:140px">Bridged WETH</div>
+        <div id="pf-f2" class="pf-fact" style="left:580px">Bridged-Tokens</div>
+        <div id="pf-kres">Code: WETH Within. The vault’s answer: <b>Go ahead</b></div>
+        <div id="pf-ktx">6 Nov · Proviso paid in USDC on Base · tx 0x68957faf…7139fc</div>
+      </div>
+      <div class="pf-lay" style="top:800px">
+        <div class="pf-spot" id="pf-sp4"></div>
+        <div class="pf-since" style="color:#E2D5E8">Proviso pays x402atlas through Passport</div>
+        <div class="pf-stat" style="left:140px"><b id="pf-k1">55</b><span>purchases</span></div>
+        <div class="pf-stat" style="left:610px"><b id="pf-k2">$0.275</b><span>in all, settled on Base</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 3 Code compares each token with the term -->
+  <div id="pf-p3" class="pf-p">
+    <div class="pf-title"><span class="pf-actor"><i></i><b>Code</b></span> <span class="pf-rest" id="pf-r3">compares each token.</span></div>
+    <div class="pf-read" style="color:#625B68">К3 names an issuer, so code uses its own list of Coinbase wrappers</div>
+    <div id="pf-t4term"><span class="pf-mk"><i></i>CB-issued wrappers</span> — issuer: CB</div>
+    <div id="pf-ra" class="pf-row" style="top:390px"><img src="assets/tokens/aero.svg" alt=""><div><b>AERO</b><span>does not match the term</span></div></div>
+    <div id="pf-resa" class="pf-res" style="top:390px" data-layout-allow-overlap><span class="pf-hl2" id="pf-hla"><i></i><span class="lt">Outside</span><span class="dk" aria-hidden="true">Outside</span></span></div>
+    <div id="pf-rv" class="pf-row" style="top:620px"><img src="assets/tokens/vvv.svg" alt=""><div><b>VVV</b><span>does not match the term</span></div></div>
+    <div id="pf-resv" class="pf-res" style="top:620px" data-layout-allow-overlap><span class="pf-hl2" id="pf-hlv"><i></i><span class="lt">Outside</span><span class="dk" aria-hidden="true">Outside</span></span></div>
+  </div>
+
+  <!-- 4 the music breaks; the film says it plainly and asks for the answer -->
+  <div id="pf-p4" class="pf-p">
+    <div id="pf-a1" class="pf-ans" style="top:270px"><span class="w">Not</span> <span class="w">Coinbase</span> <span class="w">wrappers.</span></div>
+    <div id="pf-a2" class="pf-ans" style="top:520px"><span class="w">So</span> <span class="w">Proviso</span> <span class="w">answers:</span></div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true}); var $=function(s){return document.querySelector(s)};
+  var BAR=1.875, BEAT=BAR/4, W=1920, D=0.44;
+  function wipeIn(sel,t,d){tl.fromTo(sel,{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:d||0.3,ease:"expo.out"},t);}
+  function blurIn(sel,t,d){tl.fromTo(sel,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:d||0.2,ease:"power2.out"},t);}
+  function pop(sel,t){tl.fromTo(sel,{opacity:0,scale:1.14,filter:"blur(10px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.24,ease:"expo.out"},t);}
+  var mb={b:0};
+  function applyBlur(){var el=$("#pf-world"),f=$("#pf-hbs"); if(!el||!f) return;
+    if(mb.b>0.3){f.setAttribute("stdDeviation",mb.b.toFixed(2)+" 0"); el.style.filter="url(#pf-hb)";} else {el.style.filter="none";}}
+  function whip(t,n){   // to panel n (0-based), centred on the bar so its fastest frame is the cut
+    tl.fromTo("#pf-world",{x:-(n-1)*W},{x:-n*W,duration:D,ease:"power3.inOut",immediateRender:false},t-D/2);
+    tl.fromTo(mb,{b:0},{b:14,duration:D/2,ease:"power2.in",onUpdate:applyBlur,immediateRender:false},t-D/2);
+    tl.fromTo(mb,{b:14},{b:0,duration:D/2,ease:"power2.out",onUpdate:applyBlur,onReverseComplete:applyBlur,immediateRender:false},t);
+  }
+  function drop(sel,t){ tl.fromTo(sel,{y:0},{y:-800,duration:D,ease:"power3.inOut"},t-D/2); }           // layer A to layer B
+  function spot(sel,pts){ // the spotlight hops: pts = [[t,x,y,scale],...]
+    gsap.set(sel,{x:pts[0][1],y:pts[0][2],scale:pts[0][3]});
+    for(var i=1;i<pts.length;i++) tl.fromTo(sel,{x:pts[i-1][1],y:pts[i-1][2],scale:pts[i-1][3]},{x:pts[i][1],y:pts[i][2],scale:pts[i][3],duration:0.34,ease:"power3.inOut",immediateRender:false},pts[i][0]-0.17);
+  }
+  function count(sel,to,t,fmt,dur){ var o={v:0};
+    function put(){var e=$(sel); if(e) e.textContent=fmt(o.v);}
+    tl.fromTo(o,{v:0},{v:to,duration:dur||0.5,ease:"power3.out",onUpdate:put,onStart:put,onReverseComplete:put},t); }
+  var int=function(v){return Math.round(v).toLocaleString("en-US");};
+
+  // in from the wall: the first panel arrives already moving
+  tl.fromTo("#pf-world",{x:W},{x:0,duration:0.34,ease:"expo.out"},0);
+  whip(2*BAR,1); whip(4*BAR,2); whip(5*BAR,3);
+
+  blurIn("#pf-r1",0.7*BEAT); blurIn("#pf-r2",2*BAR+0.6*BEAT); blurIn("#pf-r3",4*BAR+0.5*BEAT);
+
+  // ================= SERV Reasoning =================
+  tl.fromTo("#pf-sm",{scaleX:0.2},{scaleX:1,duration:0.3,ease:"power3.out"},0);
+  tl.fromTo("#pf-lgs",{scale:1.5,transformOrigin:"0 50%"},{scale:1,duration:0.45,ease:"expo.out"},0.05);   // the logo lands first, large, then settles into the line
+  // bar 1: the spotlight finds the clause, the clause is marked, and it lifts out as the term
+  var mx=900,my=200; try{var b=$("#root").getBoundingClientRect(),k=(b.width/1920)||1,w=$("#pf-s1").getBoundingClientRect(),m=$("#pf-mk").getBoundingClientRect(); if(m.width>0){mx=(m.left-w.left+m.width/2)/k; my=(m.top-w.top+m.height/2)/k;}}catch(e){}
+  spot("#pf-sp1",[[0,1500,150,0.5],[BEAT,mx,my,0.62],[2.2*BEAT,620,560,1.25]]);
+  tl.fromTo("#pf-mk>i",{scaleX:0},{scaleX:1,duration:0.3,ease:"power3.out"},BEAT);
+  var dx=820,dy=-232,sc=54/92;
+  try{var m2=$("#pf-mk").getBoundingClientRect(),q=$("#pf-tq").getBoundingClientRect(),b2=$("#root").getBoundingClientRect(),k2=(b2.width/1920)||1;
+    if(m2.width>0&&q.width>0){dx=(m2.left-q.left)/k2; dy=(m2.top-q.top)/k2; sc=m2.height/q.height;}}catch(e){}
+  gsap.set("#pf-term",{opacity:0}); tl.set("#pf-term",{opacity:1},2*BEAT);
+  tl.fromTo("#pf-term",{x:dx,y:dy,scale:sc,transformOrigin:"0 0"},{x:0,y:0,scale:1,duration:0.46,ease:"power3.inOut"},2*BEAT);
+  wipeIn("#pf-tr",3*BEAT,0.3); blurIn("#pf-tsub",3.3*BEAT);
+  // bar 2: what SERV changes, shown as two bars; then how much it has been used
+  drop("#pf-s1",BAR);
+  // bar 2: the visitor's rule; SERV marks its two phrases and they lift out as terms; then the live count
+  spot("#pf-sp2",[[BAR,700,170,0.9],[BAR+0.8*BEAT,560,420,1.1],[BAR+1.5*BEAT,1430,410,0.95]]);
+  tl.fromTo("#pf-m1>i",{scaleX:0},{scaleX:1,duration:0.28,ease:"power3.out"},BAR+0.12);
+  tl.fromTo("#pf-m2>i",{scaleX:0},{scaleX:1,duration:0.28,ease:"power3.out"},BAR+0.26);
+  function lift(from,to,row,t){   // the marked phrase travels from the sentence to its own line, growing on the way
+    var dx=0,dy=-180,sc=0.8; try{var a=$(from).getBoundingClientRect(),b=$(to).getBoundingClientRect(),r=$("#root").getBoundingClientRect(),kk=(r.width/1920)||1;
+      if(a.width>0&&b.width>0){dx=(a.left-b.left)/kk; dy=(a.top-b.top)/kk; sc=a.height/b.height;}}catch(e){}
+    gsap.set(row,{opacity:0}); tl.set(row,{opacity:1},t);
+    tl.fromTo(row,{x:dx,y:dy,scale:sc,transformOrigin:"0 0"},{x:0,y:0,scale:1,duration:0.42,ease:"power3.inOut"},t);
+  }
+  lift("#pf-m1","#pf-q1","#pf-rt1",BAR+0.32); lift("#pf-m2","#pf-q2","#pf-rt2",BAR+0.62);
+  wipeIn("#pf-k1r",BAR+0.72,0.25); wipeIn("#pf-k2r",BAR+1.0,0.25);
+  blurIn("#pf-use",BAR+0.95);
+  pop("#pf-cnt b",BAR+1.5*BEAT); count("#pf-n1",160,BAR+1.5*BEAT,int,0.45);
+  tl.fromTo("#pf-cnt span",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},BAR+1.5*BEAT+0.2);
+
+  // ================= Kite Passport =================
+  var K=2*BAR;
+  tl.fromTo("#pf-lgk",{scale:1.5,transformOrigin:"0 50%"},{scale:1,duration:0.45,ease:"expo.out"},K+0.05);
+  // bar 3: why the purchase is needed, the payment out, the facts back (held a full beat), and the comparison that used them
+  spot("#pf-sp3",[[K,640,40,0.7],[K+0.4*BEAT,400,200,0.8],[K+0.8*BEAT,1520,200,0.9],[K+1.3*BEAT,520,400,1.1],[K+1.9*BEAT,760,520,1.15]]);
+  blurIn("#pf-kwhy",K+0.05);
+  tl.fromTo("#pf-rail",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.inOut"},K+0.05);
+  tl.fromTo("#pf-pay",{opacity:0,scale:1.2},{opacity:1,scale:1,duration:0.18,ease:"expo.out"},K+0.15*BEAT);
+  tl.fromTo("#pf-pay",{x:0},{x:330,duration:0.36,ease:"power3.inOut",immediateRender:false},K+0.4*BEAT);
+  tl.fromTo("#pf-f1",{opacity:0,x:1100,y:-236},{opacity:1,x:0,y:0,duration:0.36,ease:"power3.out"},K+1.1*BEAT);
+  tl.fromTo("#pf-f2",{opacity:0,x:690,y:-236},{opacity:1,x:0,y:0,duration:0.36,ease:"power3.out"},K+1.35*BEAT);
+  blurIn("#pf-kres",K+1.8*BEAT); blurIn("#pf-ktx",K+2.05*BEAT);
+  // bar 4: the total so far
+  drop("#pf-s2",K+BAR);
+  spot("#pf-sp4",[[K+BAR,270,230,0.85],[K+BAR+BEAT,850,230,1.1]]);
+  blurIn("#pf-p2 .pf-since",K+BAR+0.05);
+  pop("#pf-k1",K+BAR+0.1); count("#pf-k1",55,K+BAR+0.1,int);
+  pop("#pf-k2",K+BAR+BEAT); count("#pf-k2",275,K+BAR+BEAT,function(v){return "$0."+("00"+Math.round(v)).slice(-3);});
+  tl.fromTo("#pf-p2 .pf-stat span",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out",stagger:BEAT},K+BAR+0.3);
+
+  // ================= Code compares =================
+  function res(row,hl,t){
+    tl.fromTo(row,{x:-1300,filter:"blur(10px)"},{x:0,filter:"blur(0px)",duration:0.4,ease:"expo.out"},t-BEAT);
+    tl.fromTo(hl+" .lt",{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:0.14,ease:"power2.out"},t);
+    tl.fromTo(hl+">i",{scaleX:0},{scaleX:1,duration:0.34,ease:"power3.out"},t+0.12);
+    tl.fromTo(hl+" .dk",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.34,ease:"power3.out"},t+0.12);
+    tl.fromTo(hl+" .lt",{clipPath:"inset(0 0 0 0%)"},{clipPath:"inset(0 0 0 100%)",duration:0.34,ease:"power3.out",immediateRender:false},t+0.12);
+  }
+  res("#pf-ra","#pf-hla",4*BAR+1.4*BEAT); res("#pf-rv","#pf-hlv",4*BAR+2.4*BEAT);
+
+  // ================= the break =================
+  tl.fromTo("#pf-a1 .w",{opacity:0,scale:1.12,filter:"blur(10px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.2,ease:"expo.out",stagger:BEAT/3},5*BAR+0.2*BEAT);
+  tl.fromTo("#pf-a2 .w",{opacity:0,scale:1.12,filter:"blur(10px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.2,ease:"expo.out",stagger:BEAT/2},5*BAR+2*BEAT);
+
+  window.__timelines=window.__timelines||{}; window.__timelines["proof"]=tl;
+})();
+</script>
+</template>

@@ -120,7 +120,11 @@ footer { margin-top: 35px; font-size: 12px; }
 .run-steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
 .run-steps li { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; padding: 9px 0 9px 29px; border-top: 1px solid var(--line); font-size: 13px; }
 .run-steps li::before { counter-increment: step; content: '0' counter(step); position: absolute; top: 10px; left: 0; font: 11px var(--mono); color: var(--muted); }
-.run-steps small { font-size: 12px; color: var(--muted); }
+.run-steps small { min-width: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.answer { margin: 0 0 14px; }
+.answer-word { margin: 0; font: 500 44px/1.1 var(--mono); }
+.answer p:not(.answer-word) { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.run-result h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 500; }
 .run-result { margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--line); }
 .result-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; margin: 0 0 7px; }
 .result-words span { display: inline-flex; align-items: baseline; gap: 12px; font: 12px var(--mono); }
@@ -130,11 +134,15 @@ footer { margin-top: 35px; font-size: 12px; }
 
 .clause { position: relative; display: inline-block; isolation: isolate; background: transparent; }
 .clause-ink { position: absolute; z-index: -1; inset: 0; background: #ead9ee; transform-origin: left center; }
+.clause.long { display: inline; background: #ead9ee; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.clause.long .clause-ink { display: none; }
+.run-how { margin-top: 14px; border-top: 1px solid var(--line); }
+.run-how summary { padding: 12px 0; font-size: 13px; cursor: pointer; }
+.run-how[open] summary { padding-bottom: 6px; }
 .clock-digit { display: inline-block; position: relative; width: .6em; height: 1.3em; overflow: hidden; vertical-align: bottom; }
 .clock-digit > span { display: inline-block; }
 .clock-digit .old-digit { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: no-preference) {
-@keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 640px) {
 .top nav { color: #fff8ff; }
@@ -212,6 +220,8 @@ pre { max-width: 100%; overflow-x: auto; padding: 18px; background: #f0eaf3; bor
 .search-page label { display: block; font-size: 13px; margin-bottom: 10px; }
 .search-field { display: flex; gap: 12px; align-items: center; }
 .search-field input { padding: 8px; background: var(--paper); border: 1px solid #a497ad; }
+.search-page label[for="policy"] { margin: 16px 0 10px; }
+.search.search-page input.rule { padding: 8px; background: var(--paper); border: 1px solid #a497ad; border-radius: 3px; }
 .live-panel:not([hidden]) { padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .live-panel h2 { margin: 0 0 12px; font: 500 16px/1.4 var(--mono); }
 .live-panel > p { font-size: 13px; }
@@ -330,3 +340,18 @@ code.param { color: #6b2f86; font-weight: 600; }
 .latest:hover .latest-text { text-decoration: underline; }
 .latest .meta { margin-left: auto; }
 .token-logo { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+
+/* The visitor's optional rule: a second line of the same control, and each token's result against it. */
+.search input.rule { padding: 12px 0 18px; border-top: 1px solid #d8cedf; border-radius: 0; font-size: 14px; }
+.hero .search #q { padding-bottom: 12px; }
+.actions .rule { flex: 1 1 260px; min-width: 0; padding: 10px 12px; border: 1px solid #a497ad; border-radius: 6px; background: var(--paper); font: inherit; font-size: 14px; }
+.run-result > .rule-text { margin: 0 0 4px; font-size: 14px; }
+.run-result .terms { margin: 8px 0 14px; padding-top: 10px; font-size: 13px; }
+.pair { width: auto; margin: 4px 0 10px; }
+.pair th, .pair td { padding: 6px 28px 6px 0; }
+.pair td:first-child { font: 12px var(--mono); vertical-align: baseline; }
+.pair strong { display: inline-block; transform-origin: center bottom; font: 500 22px/1.2 var(--mono); }
+.rule-example { margin: 0 0 14px; }
+.rule-example .chip { white-space: normal; text-align: left; }
+.price { max-width: 665px; margin: 10px auto 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 640px) { .search input.rule { font-size: 13px; } .pair th, .pair td { padding-right: 16px; } .pair strong { font-size: 18px; } }

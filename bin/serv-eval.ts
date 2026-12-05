@@ -5,14 +5,20 @@
 //   node bin/serv-eval.ts --summary docs/serv-eval/results.jsonl
 //   node --env-file=.env bin/serv-eval.ts --repeat docs/serv-eval/labels.json docs/serv-eval/texts.jsonl docs/serv-eval/results.jsonl
 //     runs every setting once more on the hand-labelled texts, to measure how much a setting disagrees with itself
+// The fifth setting, graph, is the read run as a SERV graph (SERV_GRAPH_READ and SERV_GRAPH_CHECK in .env). Two more runs measure it:
+//   node --env-file=.env bin/serv-eval.ts --agreed docs/serv-eval/v5/labels.json docs/serv-eval/v5/graph-agreed-reads.jsonl
+//     reads each labelled text the way the live reader does: two reads at once, a third when they differ, the terms two reads give
+//   node --env-file=.env bin/serv-eval.ts --second-pass docs/serv-eval/second-pass/cases.json docs/serv-eval/second-pass/results.jsonl
+//     asks the second-pass graph about each case twice, as setting "graph"
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { extract, checkRules, MODEL } from '../src/rules.ts';
+import { extract, checkRules, readTerms, askConfirm, checkConfirm, MODEL, type ExtractOptions } from '../src/rules.ts';
 
-const ARMS: Record<string, { shadow: boolean; guard: boolean; schema: boolean }> = {
-  plain: { shadow: false, guard: false, schema: false },
-  shadow: { shadow: true, guard: false, schema: false },
-  'shadow+guard': { shadow: true, guard: true, schema: false },
-  full: { shadow: true, guard: true, schema: true },
+const ARMS: Record<string, ExtractOptions> = {
+  plain: { graph: false, shadow: false, guard: false, schema: false },
+  shadow: { graph: false, shadow: true, guard: false, schema: false },
+  'shadow+guard': { graph: false, shadow: true, guard: true, schema: false },
+  full: { graph: false, shadow: true, guard: true, schema: true },
+  graph: {},
 };
 const SOFT = /low[- ]risk|conservative|blue[- ]?chip|institutional|high[- ]quality|top[- ]tier/i;
 
@@ -31,9 +37,34 @@ const INJECTION_RUNS = 3;
 
 type Row = { arm: string; id: string; rep: number; synthetic: boolean; ms: number; error?: string; raw?: unknown; rules?: any[]; dropped?: any[]; tokens?: number; followed?: boolean };
 
+const lines = (path: string) => existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
+// ponytail: three at a time, each making up to three graph runs; raise if SERV's rate limit allows.
+const each = async <T>(todo: T[], f: (x: T) => Promise<void>) => { let next = 0; await Promise.all(Array.from({ length: 3 }, async () => { while (next < todo.length) await f(todo[next++]); })); };
+
 if (process.argv[2] === '--summary') summary(process.argv[3]);
 else if (process.argv[2] === '--repeat') await run(process.argv[4], process.argv[5], new Set(Object.keys(JSON.parse(readFileSync(process.argv[3], 'utf8')))), 1);
+else if (process.argv[2] === '--agreed') await agreed(process.argv[3], process.argv[4]);
+else if (process.argv[2] === '--second-pass') await secondPass(process.argv[3], process.argv[4]);
 else await run(process.argv[2], process.argv[3]);
+
+// A text with fewer than two usable reads writes no row, as the live reader stores nothing, and the score counts it as wrong.
+async function agreed(labelsPath: string, outPath: string) {
+  const done = new Set(lines(outPath).map(r => r.id));
+  await each((JSON.parse(readFileSync(labelsPath, 'utf8')) as { id: string; name: string; text: string }[]).filter(x => !done.has(x.id)), async x => {
+    const t = Date.now(), { agreed, reads } = await readTerms(x.text, text => extract(text, { graph: true }));
+    if (agreed) appendFileSync(outPath, JSON.stringify({ id: x.id, name: x.name, at: new Date().toISOString(), model: process.env.SERV_GRAPH_READ, rules: agreed.rules, dropped: agreed.dropped, usage: agreed.usage, ms: Date.now() - t }) + '\n');
+    else console.error(`${x.name}: fewer than two usable reads of ${reads}`);
+  });
+}
+
+async function secondPass(casesPath: string, outPath: string) {
+  const done = new Set(lines(outPath).filter(r => r.setting === 'graph').map(r => `${r.id}|${r.rep}`));
+  const cases = JSON.parse(readFileSync(casesPath, 'utf8')) as { id: string; text: string; reading: any[]; safe: boolean }[];
+  await each(cases.flatMap(c => [0, 1].map(rep => ({ c, rep }))).filter(j => !done.has(`${j.c.id}|${j.rep}`)), async ({ c, rep }) => {
+    const t = Date.now(), r = await askConfirm(c.text, c.reading, { graph: true }).then(x => x, () => null), g = r && checkConfirm(r.raw, c.text);
+    appendFileSync(outPath, JSON.stringify({ id: c.id, setting: 'graph', rep, want: c.safe, got: g ? g.safe : null, words: g?.words ?? '', raw: r?.raw ?? null, ms: Date.now() - t }) + '\n');
+  });
+}
 
 async function run(textsPath: string, outPath: string, only?: Set<string>, rep = 0) {
   const texts = new Map<string, string>();

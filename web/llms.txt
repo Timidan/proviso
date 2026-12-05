@@ -1,28 +1,59 @@
 # Proviso
 
-> Proviso checks the collateral a Morpho Vault V2's curator has queued against the vault's own published text, and records a dated, hash-linked result before the change can take effect. It also compares what each vault lends against now with that text.
+> Proviso checks the collateral a Morpho Vault V2's curator has queued against the vault's own published text, and records a dated, hash-linked result before the change can take effect. It also compares what each vault lends against now with that text. A live check also reads Morpho Vault V1 (MetaMorpho) vaults; those are checked live and not recorded.
 
 A queued cap is permission to lend, not an allocation. A result compares words with a token; it says nothing about intent, risk or loss.
 
 ## Use it from an agent
 
-- MCP server, Streamable HTTP, free, no key: https://proviso.timidan.xyz/mcp
+- MCP server, Streamable HTTP, no key: https://proviso.timidan.xyz/mcp
+  - Free until 25 November 2026, 00:00 UTC. From then the two live tools, `deposit_check` and `live_check`, cost an agent $0.02 a check: pay at `POST /api/check` (below) or buy "Proviso vault check" on OpenServ's x402 Agent Market. The tools that read the record (`queued_now`, `search_vaults`, `vault`, `wallet`, `check_result`) stay free, and so does the check on the web page for people. From that date the page's own route (`POST /vaults/<network>/<address>/check`) answers 402 to a caller that is not the page, and points to the paid check.
+  - Until then both live tools add `freeUntil` ("2026-11-25T00:00:00Z") to their reply. From then, without payment, they return a normal result (not an error): `{"answer": null, "paymentRequired": true, "freeUntil", "message", "pay": {"price": "$0.02", "method": "POST", "url": "https://proviso.timidan.xyz/api/check", "body": {"chain", "address", "policy"?}, "networks": [{"network", "asset", "token"}], "market": "<OpenServ listing>"}}`. `networks` lists USDC on Base (eip155:8453) and USDC.e on the Kite chain (eip155:2366).
   - Claude Code: `claude mcp add --transport http proviso https://proviso.timidan.xyz/mcp`
   - Codex: `codex mcp add proviso --url https://proviso.timidan.xyz/mcp`
   - Tools: `queued_now`, `search_vaults`, `vault`, `wallet`, `check_result`, `deposit_check` (HOLD, NO CALL or GO AHEAD before depositing), `live_check` (live tools: one run per vault per minute)
-- Wallet page, free: `https://proviso.timidan.xyz/wallets/<address>` lists the Morpho Vault V2s a wallet holds, what each vault's text promises, changes still waiting and anything lent outside it.
-- Paid check, no rate limit: `POST https://proviso.timidan.xyz/api/check` with `{"chainId": 1 | 8453 | 747474, "vault": "0x..."}`
-  - $0.02 over x402 v2. The 402 reply lists `accepts`: USDC on Base (eip155:8453), USDC.e on the Kite chain (eip155:2366), pieUSD on Kite testnet (eip155:2368).
-  - Resend with the signed payment in `PAYMENT-SIGNATURE`. The payment settles only once the check is ready; any reply other than 200 costs nothing.
-  - The reply holds `vault`, `steps`, `results` (queued changes) and `lent` (what the vault lends against now), each with a verdict and the quoted clause.
+  - `deposit_check`, `live_check` and `vault` take `{"chain": "base", "address": "0x..."}` (see "Naming a vault" below). `deposit_check` and `live_check` also take `{"name": "Gauntlet USDC RWA"}` for a vault Proviso tracks; if more than one matches, the reply lists them. `deposit_check` returns `answer`, `message` and `reasons`, `terms` (what SERV read from the vault's text), `readBy`, `percentOfVaultLent` (`within`, `outside` and `unplaced` against the vault's text), and with a policy `policy` (your rule) and `policyTerms` (the terms SERV pulled out of it); `live_check` returns the same fields as the paid reply.
+  - Both also take an optional `"policy"`: your own rule for the collateral in plain words, at most 400 characters (for example "Only Bitcoin wrappers and staked ETH."). See "Your own rule" below.
+- Wallet page, free: `https://proviso.timidan.xyz/wallets/<address>` lists the Morpho vaults (V2 and V1) a wallet holds, what each vault's text promises, changes still waiting and anything lent outside it.
+- Paid check: `POST https://proviso.timidan.xyz/api/check` with `{"chain": "base", "address": "0x..."}`, and optionally `"policy": "your rule"`
+  - What paying buys that the free routes don't: a token's CoinGecko record bought on the spot. When the vault's text or your rule names a term the facts file can't place a token against, and no record has been bought for it, the check buys one through Kite Passport (CoinGecko's record from x402atlas, $0.005, paid by Proviso), at most three a check. A free check only reads records already bought, and says "Not bought yet". Paid checks also have no limit on model calls and no one-run-a-minute limit.
+  - Each record is kept and read again, not bought again (two checks that miss the same record at the same moment can each buy it). A failed purchase stores nothing, and the token is judged without a record.
+  - $0.02 over x402 v2, in two steps:
+    1. Send the request with no payment. The reply is 402 with a JSON body `{"x402Version": 2, "error", "resource", "accepts"}`, and the same JSON, base64-encoded, in the `PAYMENT-REQUIRED` header. Each item of `accepts` is one way to pay (`scheme` "exact", `network`, `amount` 20000 in the token's smallest unit, `asset`, `payTo`, `maxTimeoutSeconds` 120, and `extra` with the token's EIP-712 name and version): USDC on Base (eip155:8453) or USDC.e on the Kite chain (eip155:2366).
+    2. Pick one item and sign an x402 "exact" payment for it with any x402 v2 client: a transfer authorization of `amount` of `asset` to `payTo`. Send the same request again with the payment payload, as base64 JSON, in the `PAYMENT-SIGNATURE` header (`X-PAYMENT` is read too). Proviso reads `accepted.network` in that payload to choose the item, and passes the payload to the facilitator to verify and settle.
+  - The payment is settled only after the check has run: a 400, 404, 502 or 503 reply, or a 402 that asks for payment or says it is not valid, costs nothing, and a 200 means you paid.
+  - A 402 that says "Payment did not settle" comes after the check: the facilitator failed or did not answer in time, so the payment may have gone through with no result returned. Check your wallet before you pay again.
+  - A 200 carries the settlement, base64 JSON, in the `PAYMENT-RESPONSE` header (`success`, `transaction`, `network`, `payer`).
+  - The reply holds `purchases` (each record this check bought: `token`, `amount` in USDC's smallest unit, `network`, `tx`; empty if it bought none), `answer` (HOLD, NO CALL or GO AHEAD), `message` (the answer in one sentence), `reasons` (one line per token behind it), `wait` (seconds a cap increase waits before it can take effect; 0 for no wait, null if unknown), `through` (other vaults it lends through), `textTerms` (how many terms the vault's text gave; null if it publishes none or it has not been read), `total` (the vault's assets, in the loan asset's smallest unit), `unnamed` (collateral caps in effect that Morpho names no token for; any gives NO CALL), `vault`, `steps`, `results` (queued changes), `permitted` (caps in effect with nothing lent) and `lent` (what the vault lends against now), each token with a verdict and the quoted clause. With a policy, it also holds `policy` (`text`, `hash`, `terms`) and each token's result against your rule in `mine`; without one, `policy` is null.
+- Naming a vault, everywhere (MCP tools, the paid check, the web check): `chain`, Morpho's network name or the chain id, and `address`, the vault's 0x address. The older spellings `chainId` and `vault` are still accepted.
+  - Chains: ethereum (1), op mainnet (10), monad (143), stable (988), hyperevm (999), tempo mainnet (4217), robinhood chain (4663), arc (5042), base (8453), arbitrum one (42161), katana (747474).
+  - Short names work too: eth and mainnet (1), op and optimism (10), hyperliquid and hyper evm (999), tempo (4217), robinhood (4663), arbitrum and arb (42161), and "<name> mainnet" for monad, stable, arc, base and katana.
 - On OpenServ's x402 Agent Market: "Proviso vault check", $0.02 in USDC on Base, https://platform.openserv.ai/workspace/paywall/08aad2b0042a454f842a1975bcf9fcbf. Send `{"vault": "0x...", "chain": "base"}` as the payload; it answers HOLD, NO CALL or GO AHEAD.
 - Record, free: `GET https://proviso.timidan.xyz/history.jsonl`, one hash-linked JSON entry per line.
+- Numbers, free: `GET https://proviso.timidan.xyz/api/stats`: the last run and vaults read, run count, record entries by result and its head hash, SERV extractions and tokens, Kite purchases with their settlement transactions, and `lentOutsideNow`: each vault with money lent against collateral outside its own text at the last read, with the amount and its share of the vault.
+
+## Answer
+
+- `HOLD`: a token that is queued, has a cap in effect, or is lent against is outside the vault's stated text. The message gives the amount lent against it and its share of the vault, or says nothing is lent against it yet.
+- `NO CALL`: Proviso cannot vouch. It cannot place a token, the vault publishes no text, its text names no limit Proviso can test or has not been read yet, it lends through another vault Proviso does not read, or its cap increases have no wait.
+- `GO AHEAD`: otherwise, and only after a second pass: SERV is asked whether the reading the code will use would accept collateral the text does not allow, for the vault's text and for your rule. Two answers must agree. If they say the text says more, or the pass has not run yet, the answer is `NO CALL` and quotes the words. A go ahead covers only the match between the collateral and the words: not loan-to-value limits, oracles, liquidity, or the vault's other roles and timelocks.
+- A `HOLD` also says how much of the vault is lent against tokens Proviso could place neither way.
+- Collateral with under 0.001% of the vault lent against it is left out as dust; the step "Compared what it lends against now" names it.
+- If Morpho's reply for a vault is incomplete (a cap with no token, a queued change it could not decode, a list cut short), the check fails and says so. It never reads missing data as an empty vault.
+
+## Your own rule
+
+Most vault texts name no limit Proviso can check. A check may carry your own rule (`policy`), and every token is compared with it as with the vault's text: SERV pulls the terms out of the rule, code checks each quote and makes every comparison. A new rule is read two or three times, a term is kept when two reads give it, and the terms are kept under the rule's hash. A check with a rule records nothing.
+
+- `HOLD`: a token is outside the vault's stated text, or outside your rule. The message says which and quotes your rule's term.
+- `NO CALL`: your rule names no limit Proviso can check (soft words such as "blue chip" are not a limit), a token cannot be placed against your rule, the vault lends through another vault, or its cap increases have no wait.
+- `GO AHEAD`: every token is within your rule and none is outside the vault's text, even when the vault's text names no limit.
 
 ## Verdicts
 
-- `outside`: every quoted term in the vault's text says the token is outside.
-- `within`: the token fits at least one quoted term.
-- `no_call`: no categorical term, a token the facts don't cover, or a term the code can't test.
+- `outside`: every quoted limit says the token is outside (terms given only as examples don't count), or the text rules the token out ("never accept X").
+- `within`: the token fits at least one quoted term, and no exclusion, no term of another kind and no term a later sentence says it "must" meet stands against it.
+- `no_call`: anything else: no categorical term, a token the facts don't cover, a term the code can't test, an exclusion Proviso doesn't read, or a token the text names outside its quoted terms.
 
 ## Pages
 

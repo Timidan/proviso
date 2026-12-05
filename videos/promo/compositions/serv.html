@@ -1,0 +1,103 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+#root{position:absolute;inset:0;overflow:hidden;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+.sp-title{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;z-index:3}
+.sp-actor{position:relative;display:inline-block;isolation:isolate;padding:0 .12em;margin-left:-.12em}
+.sp-actor>i{position:absolute;z-index:-1;left:0;right:0;top:calc(50% - .34em);height:.74em;background:#F3CEFF;transform-origin:0 50%;clip-path:polygon(0 14%,1.2% 0,99% 8%,100% 30%,98.6% 100%,1.5% 92%)}
+.sp-actor>b{font-weight:500;color:#211E24}
+.sp-rest{display:inline-block}
+.sp-lg{display:inline-block;height:86px;width:auto;vertical-align:-17px;margin-right:32px}
+.sp-spot{position:absolute;left:0;top:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%}
+.sp-shot{position:absolute;inset:0}
+.sp-panel{position:absolute;left:140px;width:1640px;padding:30px 40px 34px;background:#FAF8FB;color:#211E24;font:400 54px/76px 'IBM Plex Sans',sans-serif}
+.sp-mk{position:relative;display:inline-block;isolation:isolate;color:#211E24}
+.sp-mk>i{position:absolute;z-index:-1;left:-4px;right:-4px;top:6px;bottom:6px;background:#F3CEFF;transform-origin:0 50%}
+.sp-big{position:absolute;left:126px;white-space:nowrap;font:500 250px/270px 'IBM Plex Sans',sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sp-line{position:absolute;left:136px;white-space:nowrap;font:400 64px/80px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+.sp-line b{font-weight:500;color:#FFF8FF}
+.sp-small{position:absolute;left:138px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#CDBFD4}
+#root{background:#1D1622} .sp-spot{background:#3A2C43}
+#sv-term{position:absolute;left:140px;top:540px;white-space:nowrap;font:500 72px/96px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+.sp-title2{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;z-index:3}
+.sp-title2 .w{display:inline-block}
+#sv-a .sp-title{font-size:76px}
+.sv-ok{position:absolute;left:136px;white-space:nowrap;font:400 56px/72px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+.sv-ok b{font-weight:500;color:#FFF8FF}
+#sv-cnt{position:absolute;left:138px;top:900px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#CDBFD4}
+#sv-18{position:absolute;left:126px;top:330px;white-space:nowrap;font:500 250px/270px 'IBM Plex Sans',sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#sv-18l{position:absolute;left:136px;top:610px;white-space:nowrap;font:400 64px/80px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+#sv-18l b{font-weight:500;color:#FFF8FF}
+.sv-np{position:relative;display:inline-block;isolation:isolate;padding:0 .1em;margin-left:-.1em}
+.sv-np>i{position:absolute;z-index:-1;left:0;right:0;top:calc(50% - .36em);height:.76em;background:#F3CEFF;transform-origin:0 50%}
+.sv-np>b{color:#211E24 !important}
+#sv-sm{position:absolute;left:138px;top:760px;white-space:nowrap;font:400 34px/50px 'IBM Plex Mono',monospace;color:#CDBFD4}
+</style>
+<div id="root" data-composition-id="serv" data-width="1920" data-height="1080"><div id="sv-w" class="sp-shot">
+  <div class="sp-spot" id="sv-sp"></div>
+  <!-- bars 1-2: the term is pulled out, checked word for word, kept when two reads agree -->
+  <div id="sv-a" class="sp-shot">
+    <div class="sp-title"><img class="sp-lg" id="sv-lg" src="assets/openserv-white.svg" alt="OpenServ"><span class="sp-actor"><i id="sv-am"></i><b>SERV Reasoning</b></span> <span class="sp-rest" id="sv-r">pulls out the term.</span></div>
+    <div class="sp-panel" style="top:250px">“…lending USDC to <span class="sp-mk" id="sv-mk"><i></i>Real World Asset collateral markets</span> including private credit and tokenized equities…”</div>
+    <div id="sv-term" data-layout-allow-overlap><span class="sp-mk" id="sv-tq"><i></i>Real World Asset collateral markets</span> — asset class</div>
+    <div class="sv-ok" id="sv-o1" style="top:660px">Code checks the quote is in the text, <b>word for word.</b></div>
+    <div class="sv-ok" id="sv-o2" style="top:750px"><b>Two reads must agree.</b></div>
+    <div id="sv-cnt"><span id="sv-r2">324</span> readings by 11 Nov</div>
+  </div>
+  <!-- bars 3-5: before any go ahead, SERV is asked again whether the reading leaves anything out -->
+  <div id="sv-b" class="sp-shot">
+    <div class="sp-title2" id="sv-t1"><span class="w">Before</span> <span class="w">any</span> <span class="w">go</span> <span class="w">ahead,</span></div>
+    <div class="sp-title2" id="sv-t2" style="top:192px"><span class="w">SERV</span> <span class="w">checks</span> <span class="w">the</span> <span class="w">reading</span> <span class="w">again.</span></div>
+    <div id="sv-18"><span id="sv-n">18</span></div>
+    <div id="sv-18l">unsafe readings in our test. <span class="sv-np" id="sv-np"><i></i><b>None passed.</b></span></div>
+    <div id="sv-sm">with Shadow Agent and the prompt guard · the plain model passed 2<br>docs/serv-evidence.md</div>
+  </div>
+</div></div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true}); var $=function(s){return document.querySelector(s)};
+  var BAR=1.875, BEAT=BAR/4;
+  function blurIn(sel,t,d){tl.fromTo(sel,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:d||0.22,ease:"power2.out"},t);}
+  gsap.set("#sv-b",{opacity:0});
+  tl.fromTo("#sv-w",{x:1920},{x:0,duration:0.34,ease:"expo.out"},0);
+  tl.fromTo("#sv-lg",{scale:1.5,transformOrigin:"0 50%"},{scale:1,duration:0.45,ease:"expo.out"},0.05);
+  tl.fromTo("#sv-am",{scaleX:0.2},{scaleX:1,duration:0.3,ease:"power3.out"},0.1);
+  blurIn("#sv-r",0.3);
+  gsap.set("#sv-sp",{x:900,y:320,scale:0.9});
+  tl.fromTo("#sv-sp",{x:900,y:320,scale:0.9},{x:620,y:600,scale:1.2,duration:0.4,ease:"power3.inOut"},0.75);
+  tl.fromTo("#sv-mk>i",{scaleX:0},{scaleX:1,duration:0.3,ease:"power3.out"},0.4);
+  // the marked phrase lifts out of the sentence as the term, on a slight arc
+  var dx=500,dy=-260,sc=0.75; try{var a=$("#sv-mk").getBoundingClientRect(),b=$("#sv-tq").getBoundingClientRect(),r=$("#root").getBoundingClientRect(),k=(r.width/1920)||1; if(a.width>0&&b.width>0){dx=(a.left-b.left)/k;dy=(a.top-b.top)/k;sc=a.height/b.height;}}catch(e){}
+  gsap.set("#sv-term",{opacity:0}); tl.set("#sv-term",{opacity:1},0.75);
+  tl.fromTo("#sv-term",{x:dx,scale:sc,transformOrigin:"0 0"},{x:0,scale:1,duration:0.5,ease:"power3.inOut"},0.75);
+  tl.fromTo("#sv-term",{y:dy},{y:0,duration:0.5,ease:"power2.in"},0.75);
+  // one line a beat: the code check, then the second read
+  blurIn("#sv-o1",BAR+0.1); 
+  tl.fromTo("#sv-sp",{x:620,y:600,scale:1.2},{x:900,y:700,scale:1.25,duration:0.4,ease:"power3.inOut",immediateRender:false},BAR);
+  blurIn("#sv-o2",BAR+3*BEAT);
+  tl.fromTo("#sv-sp",{x:900,y:700,scale:1.25},{x:500,y:780,scale:1.0,duration:0.4,ease:"power3.inOut",immediateRender:false},BAR+3*BEAT-0.05);
+  var c={v:0}; function pc(){var e=$("#sv-r2"); if(e) e.textContent=Math.round(c.v);}
+  tl.fromTo("#sv-cnt",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},BAR+0.9);
+  tl.fromTo(c,{v:0},{v:324,duration:0.45,ease:"power3.out",onUpdate:pc,onStart:pc,onReverseComplete:pc},BAR+0.9);
+
+  // ---- bars 3-5: the second look ----
+  var B3=2*BAR;
+  tl.to("#sv-a",{opacity:0,x:-120,duration:0.2,ease:"power2.in"},B3-0.2);
+  tl.set("#sv-b",{opacity:1},B3);
+  tl.fromTo("#sv-t1 .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.16,ease:"power2.out",stagger:BAR/12},B3);
+  tl.fromTo("#sv-t2 .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.16,ease:"power2.out",stagger:BAR/12},B3+4*BAR/12);
+  tl.fromTo("#sv-sp",{x:500,y:780,scale:1.0},{x:420,y:470,scale:1.1,duration:0.45,ease:"power3.inOut",immediateRender:false},B3+0.6*BAR);
+  var o={v:0}; function put(){var e=$("#sv-n"); if(e) e.textContent=Math.round(o.v);}
+  tl.fromTo("#sv-18",{opacity:0,scale:1.12,filter:"blur(12px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.3,ease:"expo.out"},B3+0.75*BAR);
+  tl.fromTo(o,{v:0},{v:18,duration:0.6,ease:"power3.out",onUpdate:put,onStart:put,onReverseComplete:put},B3+0.75*BAR);
+  blurIn("#sv-18l",B3+1.1*BAR);
+  tl.fromTo("#sv-np>i",{scaleX:0},{scaleX:1,duration:0.4,ease:"power3.out"},B3+1.1*BAR+0.05);
+  tl.fromTo("#sv-sp",{x:420,y:470,scale:1.1},{x:1500,y:650,scale:0.9,duration:0.5,ease:"power3.inOut",immediateRender:false},B3+1.5*BAR-0.1);
+  blurIn("#sv-sm",B3+2*BAR,0.3);
+  tl.fromTo("#sv-b",{scale:1},{scale:1.03,transformOrigin:"10% 50%",duration:3*BAR-0.1,ease:"none",immediateRender:false},B3);
+  window.__timelines=window.__timelines||{}; window.__timelines["serv"]=tl;
+})();
+</script>
+</template>

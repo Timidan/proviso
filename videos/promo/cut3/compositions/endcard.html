@@ -1,0 +1,40 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+#root{position:absolute;inset:0;overflow:hidden;background:#483450;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#ec-band{position:absolute;left:0;top:382px;width:1920px;height:142px;background:#F3CEFF;transform-origin:0 50%}
+#ec-mark{position:absolute;left:0;top:280px;width:346px;height:346px;border-radius:69px;background:#151316;color:#fff;display:grid;place-items:center;font:500 204px/1 'IBM Plex Sans',sans-serif}
+#ec-word{position:absolute;left:877px;top:280px;height:346px;font:500 170px/346px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;white-space:nowrap}
+#ec-line{position:absolute;left:0;width:1920px;top:676px;text-align:center;font:500 54px/72px 'IBM Plex Sans',sans-serif;letter-spacing:-.015em;color:#FFF8FF}
+#ec-url{position:absolute;left:0;width:1920px;top:690px;text-align:center;white-space:nowrap;font:400 52px/68px 'IBM Plex Mono',monospace;color:#F3CEFF}
+#ec-logos{position:absolute;left:0;width:1920px;top:850px;display:flex;justify-content:center;align-items:center;gap:56px}
+#ec-logos img{display:block}
+#ec-logos span{font:400 28px/40px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+.ec-lg{display:flex;align-items:center;gap:18px}
+</style>
+<div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+  <div id="ec-band"></div>
+  <div id="ec-mark">P</div>
+  <div id="ec-word">Proviso</div>
+  <div id="ec-url">proviso.timidan.xyz</div>
+  <div id="ec-logos"><div class="ec-lg" id="ec-lgS"><img src="assets/openserv-white.svg" width="190" alt="OpenServ"><span>SERV Reasoning</span></div><div class="ec-lg" id="ec-lgK"><img src="assets/kite.svg" width="110" alt="Kite"></div></div>
+</div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true});
+  var W=346;
+  // the marker band crosses on the music's last hit; the mark rides in on it
+  tl.fromTo("#ec-band",{scaleX:0.03,clipPath:"polygon(0 4%,.5% 0,99.6% 3%,100% 40%,99.5% 100%,.4% 96%)"},{scaleX:1,duration:0.3,ease:"power3.out"},0);
+  tl.fromTo("#ec-mark",{x:-W},{x:807,duration:0.62,ease:"power2.inOut"},0.12);
+  tl.fromTo("#ec-band",{clipPath:"inset(0 0% 0 0)"},{clipPath:"inset(0 0% 0 100%)",duration:0.4,ease:"power3.in",immediateRender:false},0.85);
+  tl.fromTo("#ec-mark",{x:807},{x:483,duration:0.7,ease:"expo.out",immediateRender:false},1.0);
+  tl.fromTo("#ec-word",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.6,ease:"expo.out"},1.1);
+  tl.fromTo("#ec-url",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.3,ease:"expo.out"},1.45);
+  tl.fromTo("#ec-lgS",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.5,ease:"expo.out"},1.7);
+  tl.fromTo("#ec-lgK",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.5,ease:"expo.out"},1.85);
+  window.__timelines=window.__timelines||{}; window.__timelines["endcard"]=tl;
+})();
+</script>
+</template>

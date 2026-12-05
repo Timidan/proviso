@@ -1,0 +1,94 @@
+<template>
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-cyrillic.woff2') format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 500;font-style:normal;font-display:block;src:url('assets/fonts/plex-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+#root{position:absolute;inset:0;overflow:hidden;color:#FFF8FF;font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#root *{box-sizing:border-box}
+.sp-title{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;z-index:3}
+.sp-actor{position:relative;display:inline-block;isolation:isolate;padding:0 .12em;margin-left:-.12em}
+.sp-actor>i{position:absolute;z-index:-1;left:0;right:0;top:calc(50% - .34em);height:.74em;background:#F3CEFF;transform-origin:0 50%;clip-path:polygon(0 14%,1.2% 0,99% 8%,100% 30%,98.6% 100%,1.5% 92%)}
+.sp-actor>b{font-weight:500;color:#211E24}
+.sp-rest{display:inline-block}
+.sp-lg{display:inline-block;height:86px;width:auto;vertical-align:-17px;margin-right:32px}
+.sp-spot{position:absolute;left:0;top:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%}
+.sp-shot{position:absolute;inset:0}
+.sp-panel{position:absolute;left:140px;width:1640px;padding:30px 40px 34px;background:#FAF8FB;color:#211E24;font:400 54px/76px 'IBM Plex Sans',sans-serif}
+.sp-mk{position:relative;display:inline-block;isolation:isolate;color:#211E24}
+.sp-mk>i{position:absolute;z-index:-1;left:-4px;right:-4px;top:6px;bottom:6px;background:#F3CEFF;transform-origin:0 50%}
+.sp-big{position:absolute;left:126px;white-space:nowrap;font:500 250px/270px 'IBM Plex Sans',sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sp-line{position:absolute;left:136px;white-space:nowrap;font:400 64px/80px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+.sp-line b{font-weight:500;color:#FFF8FF}
+.sp-small{position:absolute;left:138px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#CDBFD4}
+#root{background:#483450} .sp-spot{background:#5E4769}
+#kt-name{position:absolute;left:142px;top:236px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#E2D5E8}
+.kt-node{position:absolute;top:470px;width:520px;height:190px;padding:26px 34px;background:#FAF8FB;color:#211E24;border-radius:4px;white-space:nowrap}
+.kt-node b{display:block;font:500 80px/90px 'IBM Plex Sans',sans-serif;letter-spacing:-.03em}
+.kt-node span{display:block;font:400 30px/42px 'IBM Plex Sans',sans-serif;color:#625B68}
+#kt-rail{position:absolute;left:660px;top:563px;width:600px;height:4px;background:#FFF8FF;transform-origin:0 50%}
+#kt-pay{position:absolute;left:660px;top:506px;width:270px;height:118px;display:grid;place-items:center;background:#F3CEFF;color:#211E24;border-radius:4px;font:500 68px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em}
+#kt-res{position:absolute;left:140px;top:660px;white-space:nowrap;font:500 64px/84px 'IBM Plex Sans',sans-serif;letter-spacing:-.015em}
+#kt-res b{font-weight:500;color:#F3CEFF}
+#kt-tx{position:absolute;left:142px;top:812px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#E2D5E8}
+.kt-cap{position:absolute;left:140px;top:84px;white-space:nowrap;font:500 84px/108px 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;z-index:3}
+.kt-cap .w{display:inline-block}
+#kt-under{position:absolute;left:142px;top:200px;white-space:nowrap;font:500 64px/80px 'IBM Plex Sans',sans-serif;letter-spacing:-.015em;color:#E2D5E8}
+#kt-for{position:absolute;left:142px;top:700px;white-space:nowrap;font:400 34px/48px 'IBM Plex Mono',monospace;color:#E2D5E8}
+#kt-lim{position:absolute;left:140px;top:250px;white-space:nowrap;font:400 64px/80px 'IBM Plex Sans',sans-serif;color:#E2D5E8}
+#kt-lim b{font-weight:500;color:#FFF8FF}
+</style>
+<div id="root" data-composition-id="kite" data-width="1920" data-height="1080"><div id="kt-w" class="sp-shot">
+  <div class="sp-spot" id="kt-sp"></div>
+  <!-- bar 1: when Proviso cannot place a token, its agent buys the token's record (sUSDS for sky.money USDT Savings, 7 Nov) -->
+  <div id="kt-a" class="sp-shot">
+    <div id="kt-c1" class="kt-cap"><span class="w">When</span> <span class="w">Proviso</span> <span class="w">cannot</span> <span class="w">place</span> <span class="w">a</span> <span class="w">token,</span></div>
+    <div id="kt-under">its agent buys the token’s record.</div>
+    <div class="kt-node" style="left:140px"><b>Its agent</b><span>needs sUSDS’s record</span></div>
+    <div id="kt-rail"></div>
+    <div class="kt-node" style="left:1260px"><b>The record</b><span>what sUSDS is, from CoinGecko</span></div>
+    <div id="kt-pay">$0.005</div>
+    <div id="kt-for">for sky.money USDT Savings · 7 Nov · settled on Base</div>
+  </div>
+  <!-- bar 2: Kite Passport pays, inside the limit its owner set; the totals -->
+  <div id="kt-b" class="sp-shot">
+    <div class="sp-title"><img class="sp-lg" id="kt-lg" src="assets/kite.svg" alt="Kite" style="height:92px;vertical-align:-19px"><span class="sp-actor"><i id="kt-am"></i><b>Passport</b></span> <span class="sp-rest" id="kt-r">pays inside a limit you set.</span></div>
+    <div id="kt-lim"><b>$0.005</b> a record, inside a <b>$2</b> limit its owner set</div>
+    <div class="sp-big" style="top:380px"><span id="kt-n">64</span></div>
+    <div class="sp-line" id="kt-l1" style="top:660px;left:140px">records bought</div>
+    <div class="sp-big" style="top:380px;left:640px"><span id="kt-u">$0.32</span></div>
+    <div class="sp-line" id="kt-l2" style="top:660px;left:654px">in all, settled on Base by 11 Nov</div>
+  </div>
+</div></div>
+<script>
+(function(){
+  var tl=gsap.timeline({paused:true}); var $=function(s){return document.querySelector(s)};
+  var BAR=1.875, BEAT=BAR/4;
+  function blurIn(sel,t,d){tl.fromTo(sel,{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:d||0.22,ease:"power2.out"},t);}
+  gsap.set("#kt-b",{opacity:0});
+  tl.fromTo("#kt-w",{x:1920},{x:0,duration:0.34,ease:"expo.out"},0);
+  tl.fromTo("#kt-c1 .w",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.15,ease:"power2.out",stagger:0.06},0.1);
+  blurIn("#kt-under",0.5);
+  gsap.set("#kt-sp",{x:420,y:560,scale:0.8});
+  // the payment leaves the agent, crosses the rail with a small lift (an arc), and the record answers
+  tl.fromTo("#kt-rail",{scaleX:0},{scaleX:1,duration:0.3,ease:"power2.inOut"},0.55);
+  tl.fromTo("#kt-pay",{opacity:0,scale:1.2},{opacity:1,scale:1,duration:0.18,ease:"expo.out"},0.6);
+  tl.fromTo("#kt-pay",{x:0},{x:330,duration:0.4,ease:"power3.inOut",immediateRender:false},0.85);
+  tl.fromTo("#kt-pay",{y:0},{y:-40,duration:0.2,ease:"power2.out",yoyo:true,repeat:1,immediateRender:false},0.85);
+  tl.fromTo("#kt-sp",{x:420,y:560,scale:0.8},{x:1500,y:560,scale:0.8,duration:0.4,ease:"power3.inOut",immediateRender:false},0.85);
+  blurIn("#kt-for",1.3);
+  // bar 2
+  tl.to("#kt-a",{opacity:0,duration:0.15,ease:"power2.in"},BAR-0.15);
+  tl.set("#kt-b",{opacity:1},BAR);
+  tl.fromTo("#kt-lg",{scale:1.5,transformOrigin:"0 50%"},{scale:1,duration:0.45,ease:"expo.out"},BAR);
+  tl.fromTo("#kt-am",{scaleX:0.2},{scaleX:1,duration:0.3,ease:"power3.out"},BAR+0.05);
+  blurIn("#kt-r",BAR+0.2);
+  tl.fromTo("#kt-sp",{x:1500,y:560,scale:0.8},{x:380,y:560,scale:1,duration:0.34,ease:"power3.inOut",immediateRender:false},BAR-0.1);
+  blurIn("#kt-lim",BAR+0.3);
+  var o={v:0},u={v:0}; function put(){var e=$("#kt-n"); if(e) e.textContent=Math.round(o.v); var f=$("#kt-u"); if(f) f.textContent="$0."+("0"+Math.round(u.v)).slice(-2);}
+  tl.fromTo("#kt-b .sp-big",{scale:1.12,filter:"blur(12px)",transformOrigin:"0 60%"},{scale:1,filter:"blur(0px)",duration:0.3,ease:"expo.out",stagger:BEAT},BAR+0.4);
+  tl.fromTo(o,{v:0},{v:64,duration:0.5,ease:"power3.out",onUpdate:put,onStart:put,onReverseComplete:put},BAR+0.4);
+  tl.fromTo(u,{v:0},{v:32,duration:0.5,ease:"power3.out",onUpdate:put,onStart:put,onReverseComplete:put},BAR+0.4+BEAT);
+  blurIn("#kt-l1",BAR+0.65); blurIn("#kt-l2",BAR+0.65+BEAT);
+  window.__timelines=window.__timelines||{}; window.__timelines["kite"]=tl;
+})();
+</script>
+</template>

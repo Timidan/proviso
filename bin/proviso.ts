@@ -58,12 +58,12 @@ async function main() {
   if (command === 'pay') {
     if (!target) throw new Error('Give a vault address.');
     const r = await fetch(`${BASE}/api/check`, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chainId: { base: 8453, ethereum: 1, katana: 747474 }[await findChain(target)] ?? 8453, vault: target }) });
+      body: JSON.stringify({ chain: await findChain(target), address: target }) });
     const body = await r.json() as any;
     if (json) return console.log(JSON.stringify(body, null, 2));
     if (r.status !== 402) return console.log(`${r.status}: ${body.error ?? JSON.stringify(body)}`);
     const terms = body.accepts.map((a: any) => `  ${a.extra.name} on ${a.network}: ${a.amount} base units to ${a.payTo}`).join('\n');
-    return console.log(`Payment required, $0.02, x402 v${body.x402Version}. Pay any one of:\n${terms}\nPay with an x402 client such as a Kite Passport session, then resend with the PAYMENT-SIGNATURE header.`);
+    return console.log(`Payment required, $0.02, x402 v${body.x402Version}. Pay any one of:\n${terms}\nPay with any x402 v2 client, then resend with the PAYMENT-SIGNATURE header.`);
   }
   const data = command === 'queued' ? await tool('queued_now')
     : command === 'search' ? await tool('search_vaults', { query: target ?? '' })
@@ -87,8 +87,8 @@ async function main() {
   }
   if (command === 'result') return console.log(`${line(data)}\nclause: ${data.clause ?? '—'}\ntx: ${data.tx}\nhash ${data.hash}\nprevious ${data.previousHash}\n${data.note}`);
   if (command === 'check') {
-    if (!data.vault) return console.log(data.steps[0]?.detail ?? 'No vault at this address.');
-    console.log(`${data.vault.name} · ${data.vault.chain} · checked ${day(data.at)}\n`);
+    if (!data.vault) return console.log(data.message ?? data.steps?.[0]?.detail ?? 'No vault at this address.');
+    console.log(`${data.vault.name} · ${data.vault.chain} · checked ${day(data.at)}\n\n${data.message}\n`);
     data.steps.forEach((s: any, i: number) => console.log(`${String(i + 1).padStart(2)}. ${s.label.padEnd(40)} ${s.by.padEnd(5)} ${s.detail}`));
     console.log('');
     for (const r of data.results) console.log(`${(r.verdict === 'outside' ? 'Outside: outside the stated text' : r.verdict === 'within' ? 'Within' : 'No call').padEnd(34)} ${r.token.symbol.padEnd(8)} can take effect ${day(r.validFrom)}`);

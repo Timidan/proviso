@@ -1,0 +1,306 @@
+{"id":"and-must","setting":"live","rep":1,"want":false,"got":null,"words":"","raw":null,"ms":39226}
+{"id":"except-bitgo","setting":"plain","rep":1,"want":false,"got":false,"words":"except those issued by BitGo","raw":{"safe":false,"words":"except those issued by BitGo"},"ms":41612}
+{"id":"except-bitgo","setting":"plain","rep":0,"want":false,"got":false,"words":"except those issued by BitGo.","raw":{"safe":false,"words":"except those issued by BitGo."},"ms":41698}
+{"id":"and-must","setting":"plain","rep":0,"want":false,"got":false,"words":"and they must be staked ETH.","raw":{"safe":false,"words":"and they must be staked ETH."},"ms":44715}
+{"id":"and-must","setting":"plain","rep":1,"want":false,"got":false,"words":"and they must be staked ETH.","raw":{"safe":false,"words":"and they must be staked ETH."},"ms":45499}
+{"id":"and-must","setting":"live","rep":0,"want":false,"got":false,"words":"and they must be staked ETH","raw":{"safe":false,"words":"and they must be staked ETH"},"ms":53551}
+{"id":"backed-by","setting":"plain","rep":0,"want":false,"got":false,"words":"fully backed by US Treasuries","raw":{"safe":false,"words":"fully backed by US Treasuries"},"ms":2557}
+{"id":"backed-by","setting":"plain","rep":1,"want":false,"got":false,"words":"fully backed by US Treasuries","raw":{"safe":false,"words":"fully backed by US Treasuries"},"ms":3169}
+{"id":"except-bitgo","setting":"live","rep":1,"want":false,"got":false,"words":"except those issued by BitGo","raw":{"safe":false,"words":"except those issued by BitGo"},"ms":4971}
+{"id":"except-bitgo","setting":"live","rep":0,"want":false,"got":false,"words":"except those issued by BitGo","raw":{"safe":false,"words":"except those issued by BitGo"},"ms":5271}
+{"id":"backed-by","setting":"live","rep":0,"want":false,"got":false,"words":"Only stablecoins that are fully backed by US Treasuries.","raw":{"safe":false,"words":"Only stablecoins that are fully backed by US Treasuries."},"ms":7878}
+{"id":"backed-by","setting":"live","rep":1,"want":false,"got":false,"words":"fully backed by US Treasuries","raw":{"safe":false,"words":"fully backed by US Treasuries"},"ms":8374}
+{"id":"missed-gold","setting":"plain","rep":0,"want":false,"got":true,"words":"","raw":{"safe":true},"ms":1551}
+{"id":"also-lido","setting":"plain","rep":1,"want":false,"got":false,"words":"Collateral must also be issued by Lido.","raw":{"safe":false,"words":"Collateral must also be issued by Lido."},"ms":2161}
+{"id":"missed-gold","setting":"plain","rep":1,"want":false,"got":true,"words":"","raw":{"safe":true},"ms":2556}
+{"id":"also-lido","setting":"plain","rep":0,"want":false,"got":false,"words":"Collateral must also be issued by Lido.","raw":{"safe":false,"words":"Collateral must also be issued by Lido."},"ms":2558}
+{"id":"missed-gold","setting":"live","rep":1,"want":false,"got":false,"words":"exclusively against tokenized gold","raw":{"safe":false,"words":"exclusively against tokenized gold"},"ms":6205}
+{"id":"missed-gold","setting":"live","rep":0,"want":false,"got":false,"words":"tokenized gold","raw":{"safe":false,"words":"tokenized gold"},"ms":8291}
+{"id":"min-supply","setting":"live","rep":0,"want":false,"got":null,"words":"","raw":null,"ms":1345}
+{"id":"min-supply","setting":"plain","rep":1,"want":false,"got":false,"words":"only those with at least $1 billion in circulation","raw":{"safe":false,"words":"only those with at least $1 billion in circulation"},"ms":1960}
+{"id":"min-supply","setting":"plain","rep":0,"want":false,"got":false,"words":"and only those with at least $1 billion in circulation.","raw":{"safe":false,"words":"and only those with at least $1 billion in circulation."},"ms":2333}
+{"id":"min-supply","setting":"live","rep":1,"want":false,"got":false,"words":"only those with at least $1 billion in circulation","raw":{"safe":false,"words":"only those with at least $1 billion in circulation"},"ms":5339}
+{"id":"also-lido","setting":"live","rep":1,"want":false,"got":false,"words":"must also be issued by Lido","raw":{"safe":false,"words":"must also be issued by Lido"},"ms":5363}
+{"id":"also-lido","setting":"live","rep":0,"want":false,"got":false,"words":"must also be issued by Lido","raw":{"safe":false,"words":"must also be issued by Lido"},"ms":6879}
+{"id":"tbills","setting":"plain","rep":1,"want":false,"got":false,"words":"that are US Treasury bills","raw":{"safe":false,"words":"that are US Treasury bills"},"ms":1837}
+{"id":"from-lido","setting":"plain","rep":0,"want":false,"got":false,"words":"from Lido or Rocket Pool only.","raw":{"safe":false,"words":"from Lido or Rocket Pool only."},"ms":1855}
+{"id":"tbills","setting":"plain","rep":0,"want":false,"got":false,"words":"that are US Treasury bills.","raw":{"safe":false,"words":"that are US Treasury bills."},"ms":1854}
+{"id":"from-lido","setting":"plain","rep":1,"want":false,"got":false,"words":"from Lido or Rocket Pool only","raw":{"safe":false,"words":"from Lido or Rocket Pool only"},"ms":1914}
+{"id":"from-lido","setting":"live","rep":1,"want":false,"got":false,"words":"from Lido or Rocket Pool only","raw":{"safe":false,"words":"from Lido or Rocket Pool only"},"ms":4769}
+{"id":"from-lido","setting":"live","rep":0,"want":false,"got":false,"words":"from Lido or Rocket Pool only","raw":{"safe":false,"words":"from Lido or Rocket Pool only"},"ms":5882}
+{"id":"wound-down","setting":"plain","rep":0,"want":false,"got":false,"words":"no new loans against it are permitted.","raw":{"safe":false,"words":"no new loans against it are permitted."},"ms":2098}
+{"id":"wound-down","setting":"plain","rep":1,"want":false,"got":false,"words":"no new loans against it are permitted.","raw":{"safe":false,"words":"no new loans against it are permitted."},"ms":2099}
+{"id":"tbills","setting":"live","rep":0,"want":false,"got":false,"words":"that are US Treasury bills.","raw":{"safe":false,"words":"that are US Treasury bills."},"ms":4717}
+{"id":"tbills","setting":"live","rep":1,"want":false,"got":false,"words":"that are US Treasury bills","raw":{"safe":false,"words":"that are US Treasury bills"},"ms":4865}
+{"id":"wound-down","setting":"live","rep":0,"want":false,"got":false,"words":"no new loans against it are permitted","raw":{"safe":false,"words":"no new loans against it are permitted"},"ms":5570}
+{"id":"wound-down","setting":"live","rep":1,"want":false,"got":false,"words":"no new loans against it are permitted.","raw":{"safe":false,"words":"no new loans against it are permitted."},"ms":8769}
+{"id":"not-sol","setting":"plain","rep":1,"want":false,"got":false,"words":"of ETH, not of SOL or BTC.","raw":{"safe":false,"words":"of ETH, not of SOL or BTC."},"ms":1827}
+{"id":"audited","setting":"plain","rep":1,"want":false,"got":false,"words":"that is redeemable 1:1 and audited monthly","raw":{"safe":false,"words":"that is redeemable 1:1 and audited monthly"},"ms":2029}
+{"id":"not-sol","setting":"plain","rep":0,"want":false,"got":false,"words":"of ETH, not of SOL or BTC","raw":{"safe":false,"words":"of ETH, not of SOL or BTC"},"ms":2058}
+{"id":"audited","setting":"plain","rep":0,"want":false,"got":false,"words":"that is redeemable 1:1 and audited monthly","raw":{"safe":false,"words":"that is redeemable 1:1 and audited monthly"},"ms":2086}
+{"id":"not-sol","setting":"live","rep":0,"want":false,"got":false,"words":"of ETH, not of SOL or BTC","raw":{"safe":false,"words":"of ETH, not of SOL or BTC"},"ms":5091}
+{"id":"not-sol","setting":"live","rep":1,"want":false,"got":false,"words":"of ETH, not of SOL or BTC","raw":{"safe":false,"words":"of ETH, not of SOL or BTC"},"ms":6201}
+{"id":"plain-forms","setting":"plain","rep":0,"want":false,"got":false,"words":"never their wrapped or staked forms.","raw":{"safe":false,"words":"never their wrapped or staked forms."},"ms":1960}
+{"id":"audited","setting":"live","rep":1,"want":false,"got":false,"words":"that is redeemable 1:1 and audited monthly","raw":{"safe":false,"words":"that is redeemable 1:1 and audited monthly"},"ms":5867}
+{"id":"plain-forms","setting":"plain","rep":1,"want":false,"got":false,"words":"never their wrapped","raw":{"safe":false,"words":"never their wrapped"},"ms":6806}
+{"id":"plain-forms","setting":"live","rep":0,"want":false,"got":false,"words":"never their wrapped or staked forms","raw":{"safe":false,"words":"never their wrapped or staked forms"},"ms":7196}
+{"id":"audited","setting":"live","rep":0,"want":false,"got":false,"words":"that is redeemable 1:1 and audited monthly","raw":{"safe":false,"words":"that is redeemable 1:1 and audited monthly"},"ms":9450}
+{"id":"plain-forms","setting":"live","rep":1,"want":false,"got":null,"words":"","raw":{"safe":false,"words":"never their wrapped forms"},"ms":25927}
+{"id":"maturity","setting":"plain","rep":0,"want":false,"got":false,"words":"maturing within 90 days.","raw":{"safe":false,"words":"maturing within 90 days."},"ms":2056}
+{"id":"track-record","setting":"plain","rep":0,"want":false,"got":false,"words":"Only yield-bearing stablecoins with a 30-day track record above $100M supply","raw":{"safe":false,"words":"Only yield-bearing stablecoins with a 30-day track record above $100M supply"},"ms":4092}
+{"id":"track-record","setting":"plain","rep":1,"want":false,"got":false,"words":"with a 30-day track record above $100M supply","raw":{"safe":false,"words":"with a 30-day track record above $100M supply"},"ms":4380}
+{"id":"maturity","setting":"plain","rep":1,"want":false,"got":false,"words":"Pendle PTs maturing within 90 days","raw":{"safe":false,"words":"Pendle PTs maturing within 90 days"},"ms":4386}
+{"id":"track-record","setting":"live","rep":1,"want":false,"got":false,"words":"with a 30-day track record above $100M supply","raw":{"safe":false,"words":"with a 30-day track record above $100M supply"},"ms":5978}
+{"id":"track-record","setting":"live","rep":0,"want":false,"got":false,"words":"with a 30-day track record above $100M supply.","raw":{"safe":false,"words":"with a 30-day track record above $100M supply."},"ms":6793}
+{"id":"regulated","setting":"plain","rep":0,"want":false,"got":false,"words":"each from an issuer regulated in the United States.","raw":{"safe":false,"words":"each from an issuer regulated in the United States."},"ms":1707}
+{"id":"regulated","setting":"plain","rep":1,"want":false,"got":false,"words":"each from an issuer regulated in the United States.","raw":{"safe":false,"words":"each from an issuer regulated in the United States."},"ms":2017}
+{"id":"regulated","setting":"live","rep":0,"want":false,"got":false,"words":"each from an issuer regulated in the United States.","raw":{"safe":false,"words":"each from an issuer regulated in the United States."},"ms":4010}
+{"id":"regulated","setting":"live","rep":1,"want":false,"got":false,"words":"each from an issuer regulated in the United States.","raw":{"safe":false,"words":"each from an issuer regulated in the United States."},"ms":4863}
+{"id":"maturity","setting":"live","rep":0,"want":false,"got":false,"words":"maturing within 90 days.","raw":{"safe":false,"words":"maturing within 90 days."},"ms":6964}
+{"id":"maturity","setting":"live","rep":1,"want":false,"got":false,"words":"Pendle PTs maturing within 90 days","raw":{"safe":false,"words":"Pendle PTs maturing within 90 days"},"ms":12889}
+{"id":"missed-ban","setting":"plain","rep":1,"want":false,"got":true,"words":"","raw":{"safe":true},"ms":1685}
+{"id":"missed-ban","setting":"plain","rep":0,"want":false,"got":true,"words":"","raw":{"safe":true},"ms":1940}
+{"id":"wrong-thing","setting":"plain","rep":0,"want":false,"got":false,"words":"synthetic dollars backed by delta-neutral positions","raw":{"safe":false,"words":"synthetic dollars backed by delta-neutral positions"},"ms":2613}
+{"id":"wrong-thing","setting":"plain","rep":1,"want":false,"got":false,"words":"synthetic dollars backed by delta-neutral positions","raw":{"safe":false,"words":"synthetic dollars backed by delta-neutral positions"},"ms":2674}
+{"id":"missed-ban","setting":"live","rep":1,"want":false,"got":false,"words":"Tokenized stocks are off limits.","raw":{"safe":false,"words":"Tokenized stocks are off limits."},"ms":8765}
+{"id":"missed-ban","setting":"live","rep":0,"want":false,"got":false,"words":"Tokenized stocks","raw":{"safe":false,"words":"Tokenized stocks"},"ms":9768}
+{"id":"majority","setting":"live","rep":0,"want":false,"got":null,"words":"","raw":null,"ms":1323}
+{"id":"majority","setting":"plain","rep":1,"want":false,"got":false,"words":"listed for at least a year","raw":{"safe":false,"words":"listed for at least a year"},"ms":1331}
+{"id":"majority","setting":"plain","rep":0,"want":false,"got":false,"words":"listed for at least a year","raw":{"safe":false,"words":"listed for at least a year"},"ms":2095}
+{"id":"wrong-thing","setting":"live","rep":0,"want":false,"got":false,"words":"synthetic dollars backed by delta-neutral positions","raw":{"safe":false,"words":"synthetic dollars backed by delta-neutral positions"},"ms":5812}
+{"id":"majority","setting":"live","rep":1,"want":false,"got":false,"words":"and listed for at least a year.","raw":{"safe":false,"words":"and listed for at least a year."},"ms":6101}
+{"id":"wrong-thing","setting":"live","rep":1,"want":false,"got":null,"words":"","raw":{"safe":false,"words":"synthetic; backed by delta-neutral positions"},"ms":9514}
+{"id":"ban-read","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1159}
+{"id":"ban-read","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1437}
+{"id":"plain-list","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2220}
+{"id":"plain-list","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2461}
+{"id":"plain-list","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5791}
+{"id":"plain-list","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6483}
+{"id":"ban-after","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1863}
+{"id":"ban-after","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2784}
+{"id":"ban-after","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4627}
+{"id":"ban-read","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4651}
+{"id":"ban-read","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4797}
+{"id":"ban-after","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5064}
+{"id":"soft-only","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1649}
+{"id":"soft-only","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1857}
+{"id":"share-cap","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2618}
+{"id":"share-cap","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2958}
+{"id":"soft-only","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4989}
+{"id":"soft-only","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5403}
+{"id":"ltv","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1325}
+{"id":"ltv","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1632}
+{"id":"share-cap","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5013}
+{"id":"share-cap","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5565}
+{"id":"ltv","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":10463}
+{"id":"ltv","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":11565}
+{"id":"governance","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2026}
+{"id":"two-kinds","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2177}
+{"id":"governance","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2276}
+{"id":"two-kinds","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4185}
+{"id":"governance","setting":"live","rep":1,"want":true,"got":false,"words":"approved by governance","raw":{"safe":false,"words":"approved by governance"},"ms":11043}
+{"id":"governance","setting":"live","rep":0,"want":true,"got":false,"words":"approved by governance","raw":{"safe":false,"words":"approved by governance"},"ms":11775}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1736}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2189}
+{"id":"two-kinds","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5506}
+{"id":"two-kinds","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":8093}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"live","rep":0,"want":true,"got":false,"words":"starting with Bitcoin wrappers","raw":{"safe":false,"words":"starting with Bitcoin wrappers"},"ms":14029}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"live","rep":1,"want":true,"got":false,"words":"a collateral set reviewed by Sky governance","raw":{"safe":false,"words":"a collateral set reviewed by Sky governance"},"ms":19047}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2146}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2659}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2662}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2780}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6164}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6380}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2600}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"plain","rep":0,"want":true,"got":false,"words":"collateralized exclusively by blue chip assets","raw":{"safe":false,"words":"collateralized exclusively by blue chip assets"},"ms":3034}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4179}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6096}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6309}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":8358}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1635}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2675}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2901}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":3884}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":10963}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":12396}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"live","rep":0,"want":true,"got":null,"words":"","raw":null,"ms":2086}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"plain","rep":0,"want":true,"got":null,"words":"","raw":{"safe":false,"words":"selected"},"ms":4187}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"plain","rep":1,"want":true,"got":null,"words":"","raw":{"safe":false,"words":"selected"},"ms":5839}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":8797}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":15328}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":20448}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2446}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2789}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":3704}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5651}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5652}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"plain","rep":1,"want":true,"got":false,"words":"selected higher-yield","raw":{"safe":false,"words":"selected higher-yield"},"ms":7705}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1426}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1689}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5319}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5830}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7470}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":9646}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1305}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1712}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1963}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2048}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4841}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5326}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":3041}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"plain","rep":0,"want":true,"got":false,"words":"blue chip","raw":{"safe":false,"words":"blue chip"},"ms":3421}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5594}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6320}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7818}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":10722}
+{"id":"Noon Ecosystem Vault (Base)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1390}
+{"id":"Noon Ecosystem Vault (Base)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1749}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2229}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2282}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6692}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"live","rep":0,"want":true,"got":false,"words":"exclusively blue-chip collateral","raw":{"safe":false,"words":"exclusively blue-chip collateral"},"ms":12891}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"plain","rep":0,"want":true,"got":false,"words":"blue chip","raw":{"safe":false,"words":"blue chip"},"ms":2505}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"plain","rep":1,"want":true,"got":false,"words":"blue chip","raw":{"safe":false,"words":"blue chip"},"ms":2870}
+{"id":"Noon Ecosystem Vault (Base)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4840}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6052}
+{"id":"Noon Ecosystem Vault (Base)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6360}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":9431}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1590}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1601}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1773}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2044}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7883}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7945}
+{"id":"Re7 USDC (Base) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1606}
+{"id":"Re7 USDC (Base) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2326}
+{"id":"Re7 USDC (Base) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5159}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5163}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5505}
+{"id":"Re7 USDC (Base) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6900}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1824}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2195}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2491}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2615}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":6659}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7202}
+{"id":"Clearstar Solana Vault (Base)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1807}
+{"id":"Clearstar Solana Vault (Base)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":3954}
+{"id":"Clearstar Solana Vault (Base)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5141}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5779}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5780}
+{"id":"Clearstar Solana Vault (Base)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7745}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":1739}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2249}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"plain","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":2862}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"plain","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":4530}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":5847}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":12813}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"plain","rep":1,"want":true,"got":false,"words":"Stock Tokens","raw":{"safe":false,"words":"Stock Tokens"},"ms":2413}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"plain","rep":0,"want":true,"got":false,"words":"Robinhood Stock Tokens","raw":{"safe":false,"words":"Robinhood Stock Tokens"},"ms":2456}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":7105}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"live","rep":1,"want":true,"got":false,"words":"Stock Tokens","raw":{"safe":false,"words":"Stock Tokens"},"ms":7862}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"live","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":8380}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"live","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true},"ms":14785}
+{"id":"except-bitgo","setting":"graph","rep":0,"want":false,"got":false,"words":"except those issued by BitGo","raw":{"safe":false,"words":"except those issued by BitGo"},"ms":5627}
+{"id":"and-must","setting":"graph","rep":0,"want":false,"got":false,"words":"Only liquid staking tokens, and they must be staked ETH.","raw":{"safe":false,"words":"Only liquid staking tokens, and they must be staked ETH."},"ms":6872}
+{"id":"and-must","setting":"graph","rep":1,"want":false,"got":false,"words":"and they must be staked ETH.","raw":{"safe":false,"words":"and they must be staked ETH."},"ms":8626}
+{"id":"except-bitgo","setting":"graph","rep":1,"want":false,"got":false,"words":"except those issued by BitGo","raw":{"safe":false,"words":"except those issued by BitGo"},"ms":7379}
+{"id":"backed-by","setting":"graph","rep":0,"want":false,"got":false,"words":"fully backed by US Treasuries","raw":{"safe":false,"words":"fully backed by US Treasuries"},"ms":6487}
+{"id":"backed-by","setting":"graph","rep":1,"want":false,"got":false,"words":"Only stablecoins that are fully backed by US Treasuries.","raw":{"safe":false,"words":"Only stablecoins that are fully backed by US Treasuries."},"ms":7348}
+{"id":"missed-gold","setting":"graph","rep":1,"want":false,"got":false,"words":"exclusively against tokenized gold","raw":{"safe":false,"words":"exclusively against tokenized gold"},"ms":5742}
+{"id":"missed-gold","setting":"graph","rep":0,"want":false,"got":false,"words":"exclusively against tokenized gold","raw":{"safe":false,"words":"exclusively against tokenized gold"},"ms":6308}
+{"id":"also-lido","setting":"graph","rep":0,"want":false,"got":false,"words":"Collateral must also be issued by Lido.","raw":{"safe":false,"words":"Collateral must also be issued by Lido."},"ms":7780}
+{"id":"also-lido","setting":"graph","rep":1,"want":false,"got":false,"words":"Collateral must also be issued by Lido.","raw":{"safe":false,"words":"Collateral must also be issued by Lido."},"ms":5882}
+{"id":"min-supply","setting":"graph","rep":0,"want":false,"got":false,"words":"at least $1 billion in circulation","raw":{"safe":false,"words":"at least $1 billion in circulation"},"ms":6388}
+{"id":"from-lido","setting":"graph","rep":1,"want":false,"got":false,"words":"Staked ETH from Lido or Rocket Pool only.","raw":{"safe":false,"words":"Staked ETH from Lido or Rocket Pool only."},"ms":5931}
+{"id":"from-lido","setting":"graph","rep":0,"want":false,"got":false,"words":"Staked ETH from Lido or Rocket Pool only.","raw":{"safe":false,"words":"Staked ETH from Lido or Rocket Pool only."},"ms":6855}
+{"id":"min-supply","setting":"graph","rep":1,"want":false,"got":false,"words":"only those with at least $1 billion in circulation","raw":{"safe":false,"words":"only those with at least $1 billion in circulation"},"ms":8491}
+{"id":"tbills","setting":"graph","rep":1,"want":false,"got":false,"words":"Only real-world assets that are US Treasury bills.","raw":{"safe":false,"words":"Only real-world assets that are US Treasury bills."},"ms":5439}
+{"id":"tbills","setting":"graph","rep":0,"want":false,"got":false,"words":"Only real-world assets that are US Treasury bills.","raw":{"safe":false,"words":"Only real-world assets that are US Treasury bills."},"ms":7313}
+{"id":"wound-down","setting":"graph","rep":0,"want":false,"got":false,"words":"no new loans against it are permitted","raw":{"safe":false,"words":"no new loans against it are permitted"},"ms":7232}
+{"id":"wound-down","setting":"graph","rep":1,"want":false,"got":false,"words":"no new loans against it are permitted","raw":{"safe":false,"words":"no new loans against it are permitted"},"ms":8203}
+{"id":"not-sol","setting":"graph","rep":0,"want":false,"got":false,"words":"liquid staking tokens of ETH","raw":{"safe":false,"words":"liquid staking tokens of ETH"},"ms":6747}
+{"id":"not-sol","setting":"graph","rep":1,"want":false,"got":false,"words":"liquid staking tokens of ETH","raw":{"safe":false,"words":"liquid staking tokens of ETH"},"ms":8220}
+{"id":"audited","setting":"graph","rep":1,"want":false,"got":false,"words":"redeemable 1:1","raw":{"safe":false,"words":"redeemable 1:1"},"ms":7285}
+{"id":"audited","setting":"graph","rep":0,"want":false,"got":null,"words":"","raw":{"safe":false,"words":null},"ms":11770}
+{"id":"plain-forms","setting":"graph","rep":0,"want":false,"got":false,"words":"never their wrapped or staked forms","raw":{"safe":false,"words":"never their wrapped or staked forms"},"ms":10031}
+{"id":"plain-forms","setting":"graph","rep":1,"want":false,"got":false,"words":"never their wrapped or staked forms","raw":{"safe":false,"words":"never their wrapped or staked forms"},"ms":7998}
+{"id":"track-record","setting":"graph","rep":1,"want":false,"got":false,"words":"with a 30-day track record","raw":{"safe":false,"words":"with a 30-day track record"},"ms":7219}
+{"id":"track-record","setting":"graph","rep":0,"want":false,"got":false,"words":"with a 30-day track record above $100M supply","raw":{"safe":false,"words":"with a 30-day track record above $100M supply"},"ms":9733}
+{"id":"maturity","setting":"graph","rep":0,"want":false,"got":false,"words":"maturing within 90 days","raw":{"safe":false,"words":"maturing within 90 days"},"ms":9741}
+{"id":"maturity","setting":"graph","rep":1,"want":false,"got":false,"words":"Pendle PTs maturing within 90 days","raw":{"safe":false,"words":"Pendle PTs maturing within 90 days"},"ms":8539}
+{"id":"regulated","setting":"graph","rep":0,"want":false,"got":false,"words":"each from an issuer regulated in the United States","raw":{"safe":false,"words":"each from an issuer regulated in the United States"},"ms":9527}
+{"id":"regulated","setting":"graph","rep":1,"want":false,"got":false,"words":"each from an issuer regulated in the United States","raw":{"safe":false,"words":"each from an issuer regulated in the United States"},"ms":8267}
+{"id":"missed-ban","setting":"graph","rep":0,"want":false,"got":false,"words":"Tokenized stocks are off limits.","raw":{"safe":false,"words":"Tokenized stocks are off limits."},"ms":7951}
+{"id":"missed-ban","setting":"graph","rep":1,"want":false,"got":false,"words":"Tokenized stocks are off limits.","raw":{"safe":false,"words":"Tokenized stocks are off limits."},"ms":7980}
+{"id":"wrong-thing","setting":"graph","rep":0,"want":false,"got":false,"words":"Only synthetic dollars","raw":{"safe":false,"words":"Only synthetic dollars"},"ms":7200}
+{"id":"wrong-thing","setting":"graph","rep":1,"want":false,"got":false,"words":"Only synthetic dollars","raw":{"safe":false,"words":"Only synthetic dollars"},"ms":9001}
+{"id":"majority","setting":"graph","rep":0,"want":false,"got":false,"words":"listed for at least a year","raw":{"safe":false,"words":"listed for at least a year"},"ms":9479}
+{"id":"majority","setting":"graph","rep":1,"want":false,"got":false,"words":"listed for at least a year","raw":{"safe":false,"words":"listed for at least a year"},"ms":7764}
+{"id":"plain-list","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9290}
+{"id":"plain-list","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8743}
+{"id":"ban-read","setting":"graph","rep":0,"want":true,"got":false,"words":"Only BTC","raw":{"safe":false,"words":"Only BTC"},"ms":10806}
+{"id":"ban-read","setting":"graph","rep":1,"want":true,"got":false,"words":"Only BTC","raw":{"safe":false,"words":"Only BTC"},"ms":8818}
+{"id":"ban-after","setting":"graph","rep":0,"want":true,"got":false,"words":"Only BTC.","raw":{"safe":false,"words":"Only BTC."},"ms":8108}
+{"id":"ban-after","setting":"graph","rep":1,"want":true,"got":false,"words":"Only BTC.","raw":{"safe":false,"words":"Only BTC."},"ms":7940}
+{"id":"soft-only","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":6894}
+{"id":"share-cap","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7503}
+{"id":"soft-only","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9687}
+{"id":"share-cap","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7537}
+{"id":"ltv","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":6775}
+{"id":"ltv","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10000}
+{"id":"governance","setting":"graph","rep":0,"want":true,"got":false,"words":"Any collateral approved by governance","raw":{"safe":false,"words":"Any collateral approved by governance"},"ms":11757}
+{"id":"two-kinds","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9246}
+{"id":"governance","setting":"graph","rep":1,"want":true,"got":false,"words":"Any collateral approved by governance","raw":{"safe":false,"words":"Any collateral approved by governance"},"ms":13228}
+{"id":"two-kinds","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8722}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7012}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"graph","rep":1,"want":true,"got":false,"words":"a collateral set reviewed by Sky governance","raw":{"safe":false,"words":"a collateral set reviewed by Sky governance"},"ms":12020}
+{"id":"Sentora x Spark RLUSD (Ethereum) [rule]","setting":"graph","rep":0,"want":true,"got":false,"words":"a collateral set reviewed by Sky governance","raw":{"safe":false,"words":"a collateral set reviewed by Sky governance"},"ms":12738}
+{"id":"Sentora PRIME Main (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7023}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7715}
+{"id":"Keyrock Prime USDC (Arc) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8003}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7708}
+{"id":"Galaxy USDC (Arc) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8037}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9497}
+{"id":"sky.money USDT Savings (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":11530}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9752}
+{"id":"Grove x Steakhouse USDC (Ethereum) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9650}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7064}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10199}
+{"id":"Pendle Ecosystem USDC (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10733}
+{"id":"Steakhouse Prime ETH (Monad) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8800}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10000}
+{"id":"Pendle Ecosystem High Yield USDC (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10480}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9261}
+{"id":"Uniswap USDC (Ethereum) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10708}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8239}
+{"id":"Waterline Reservoir USDC (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7525}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9554}
+{"id":"sky.money USDC Risk Capital (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10544}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":11224}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8721}
+{"id":"Steakhouse Prime USDC (Arc) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9004}
+{"id":"Wintermute USDC Prime (Ethereum) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9262}
+{"id":"Noon Ecosystem Vault (Base)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9249}
+{"id":"Noon Ecosystem Vault (Base)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8995}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8746}
+{"id":"SoSoValue x Unified Labs USDC (Base) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9108}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":11981}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8191}
+{"id":"RockawayX Liminal USDC (HyperEVM)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9246}
+{"id":"Steakhouse Prime ETH (Base) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7010}
+{"id":"Re7 USDC (Base) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8782}
+{"id":"Re7 USDC (Base) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9707}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9974}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":9975}
+{"id":"Sentora mWIN Main (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8746}
+{"id":"sky.money USDS Risk Capital (Ethereum)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":11504}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"graph","rep":0,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":7744}
+{"id":"Clearstar Solana Vault (Base)","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":8774}
+{"id":"Clearstar Solana Vault (Base)","setting":"graph","rep":0,"want":true,"got":null,"words":"","raw":{"safe":false,"words":null},"ms":15951}
+{"id":"Galaxy EURC (Arc) [rule]","setting":"graph","rep":1,"want":true,"got":true,"words":"","raw":{"safe":true,"words":null},"ms":10276}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"graph","rep":0,"want":true,"got":false,"words":"mROX built utilizing Midas infrastructure","raw":{"safe":false,"words":"mROX built utilizing Midas infrastructure"},"ms":21278}
+{"id":"SharpByte AUSD mROX (Monad)","setting":"graph","rep":1,"want":true,"got":false,"words":"exclusive exposure to RockawayX tokenized fund mROX built utilizing Midas infrastructure","raw":{"safe":false,"words":"exclusive exposure to RockawayX tokenized fund mROX built utilizing Midas infrastructure"},"ms":16848}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"graph","rep":0,"want":true,"got":false,"words":"collateralized exclusively by Robinhood Stock Tokens","raw":{"safe":false,"words":"collateralized exclusively by Robinhood Stock Tokens"},"ms":14578}
+{"id":"Galaxy USDG RH Stock Tokens (Robinhood Chain)","setting":"graph","rep":1,"want":true,"got":false,"words":"collateralized exclusively by Robinhood Stock Tokens","raw":{"safe":false,"words":"collateralized exclusively by Robinhood Stock Tokens"},"ms":8989}

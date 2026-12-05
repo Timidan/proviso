@@ -3,18 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proviso — Check a Morpho vault’s queue</title>
+<title>Proviso — Check that a Morpho vault does what it says</title>
 {{head}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/app.css?v={{v}}">
 <style>
 .hero-copy > h1, .hero-copy > .sub { color: #fff8ff; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy > .read-at, .hero-copy > h1, .hero-copy > .sub, .hero .search, .connect-bar, .powered { animation: arrive 460ms cubic-bezier(.2,.7,.25,1) backwards; }
-  .hero .search { animation-delay: 195ms; }
-  .connect-bar { animation-delay: 260ms; }
-}
 .hero { position: relative; isolation: isolate; height: max(860px, 100svh); padding-top: 13px; color: #fff8ff; background: var(--sky); }
 .hero .top, .hero .search { color: var(--ink); }
 .scene { position: absolute; z-index: -2; inset: auto 0 0; width: 100%; height: min(100%, 56.25vw); object-fit: cover; object-position: center bottom; }
@@ -37,7 +32,7 @@
 .hero h1 { font-size: 38px; }
 }
 @media (max-width: 640px) {
-.hero { height: max(850px, 100svh); padding-top: 8px; }
+.hero { height: auto; min-height: max(850px, 100svh); padding-top: 8px; padding-bottom: 28px; }
 .scene { top: auto; height: 650px; object-position: 50% bottom; mask-image: linear-gradient(transparent, #000 20%); }
 .hero-copy { padding: 81px 16px 0; }
 .read-at { padding: 4px 10px; font-size: 12px; }
@@ -55,9 +50,6 @@
 .powered .kite-logo { width: 64px; height: auto; }
 .hero:has(.live-panel:not([hidden])) { height: auto; min-height: max(860px, 100svh); padding-bottom: 36px; }
 @media (prefers-reduced-motion: no-preference) {
-.hero-copy > h1 { animation-delay: 65ms; }
-.hero-copy > .sub { animation-delay: 130ms; }
-.powered { animation-delay: 260ms; }
 .submit:active { transform: scale(.94); }
 }
 @media (max-width: 640px) {
@@ -81,11 +73,15 @@
     {{nav}}
     <div class="hero-copy">
       <p class="read-at">{{readAt}}</p>
-      <h1 id="headline"><span class="line">Check a Morpho vault's queue</span><span class="line">against <em>its own words</em></span></h1>
-      <p class="sub">Proviso reads what a vault says it lends against, checks every queued collateral cap against it, and tells you before the change can take effect.</p>
+      <h1 id="headline"><span class="line">Check that a Morpho vault</span><span class="line">does <em>what it says</em></span></h1>
+      <p class="sub">A vault says what it lends against, and whoever runs it can add more after a wait the vault sets, often days. Proviso reads what is waiting, what is allowed now and what is lent, and tells you hold, no call or go ahead.</p>
+      <p class="price">{{price}}</p>
       <form class="search" role="search" action="/search">
         <label class="sr-only" for="q">Vault name or wallet address</label>
-        <input id="q" name="q" placeholder="Vault name or wallet address" autocomplete="off" spellcheck="false">
+        <input id="q" name="q" placeholder="Vault name or wallet address" autocomplete="off" spellcheck="false" required>
+        <label class="sr-only" for="policy">Your rule, optional</label>
+        <input class="rule" id="policy" name="policy" maxlength="400" placeholder="Optional: your own rule, in plain words" autocomplete="off">
+        <div class="chips rule-example"><button type="button" class="chip" data-rule="Only Bitcoin wrappers and staked ETH." aria-label="Use the rule: Only Bitcoin wrappers and staked ETH.">“Only Bitcoin wrappers and staked ETH.”</button></div>
         <div class="search-bottom">
           <div class="chips">{{chips}}</div>
           <span class="searching" role="status" aria-live="polite"></span>
@@ -93,6 +89,8 @@
         </div>
         {{latest}}
       </form>
+      <section class="check-run live-panel" id="live-check" aria-label="Live check" hidden></section>
+      <p class="sr-only" role="status" aria-live="polite" id="check-status"></p>
       {{connect}}
       <!-- Official white assets, unmodified and kept in their original proportions.
            OpenServ: https://www.openserv.ai/media-kit
@@ -103,15 +101,13 @@
         <a href="https://openserv.ai" aria-label="SERV Reasoning by OpenServ"><img class="serv-logo" src="/media/openserv-white.svg" alt="OpenServ" width="864" height="207"><span>SERV Reasoning</span></a><span>reads each vault’s terms</span>
         <a href="https://gokite.ai"><img class="kite-logo" src="/media/kite.svg" alt="Kite" width="114" height="46"></a><span>Passport pays for token data</span>
       </div>
-      <section class="check-run live-panel" id="live-check" aria-label="Live check" hidden></section>
-      <p class="sr-only" role="status" aria-live="polite" id="check-status"></p>
 
     </div>
   </section>
   <div class="light-surface river-entry">
   <main class="wrap results">
-  {{lead}}
 {{lent}}
+  {{lead}}
 
   <div class="tbl-head" id="queued">
     <h2 id="queued-title">Queued now</h2>
@@ -119,7 +115,7 @@
   </div>
   <div class="tbl" role="region" aria-labelledby="queued-title" tabindex="0">
     <table>
-      <thead><tr><th>Can take effect</th><th>Vault</th><th>Curator</th><th>Collateral</th><th class="num">Queued cap</th><th>Result</th><th>Stated term</th></tr></thead>
+      <thead><tr><th>Can take effect</th><th>Vault</th><th>Run by</th><th>Collateral</th><th class="num">Lending limit waiting</th><th>Result</th><th>Stated term</th></tr></thead>
       <tbody>
 {{rows}}
       </tbody>

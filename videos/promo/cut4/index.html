@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" integrity="sha384-sG0Hv1tP1lZCk9KQmrIbY/XNwi+OY84GQqhMscbnsoBFqAz8KNCil1kvfL3Hbbk2" crossorigin="anonymous"></script>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      html,body{width:1920px;height:1080px;overflow:hidden;background:#483450}
+      #root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#483450}
+      .scene{position:absolute;inset:0;width:100%;height:100%}
+    </style>
+  </head>
+  <body>
+    <!-- 54.375 s at 128 BPM: beat 0.46875 s, bar 1.875 s, 29 bars. Every scene starts on a bar.
+         Outcome first: the case (bars 0-7), "Hold." on the first drop (bar 8), how it was decided (9-15), the name and the scale on the second drop (16-17), the live check (К3, then a visitor's rule), the agent, the three answers, the price, the end. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="54.375" data-width="1920" data-height="1080">
+      <div id="open" class="scene" data-composition-id="open" data-composition-src="compositions/open.html" data-start="0" data-duration="11.25" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="wait" class="scene" data-composition-id="wait" data-composition-src="compositions/wait.html" data-start="11.25" data-duration="3.75" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="hold" class="scene" data-composition-id="hold" data-composition-src="compositions/hold.html" data-start="15" data-duration="5.625" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="proof" class="scene" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="20.625" data-duration="9.375" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="intro" class="scene" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="30" data-duration="3.75" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="live" class="scene" data-composition-id="live" data-composition-src="compositions/live.html" data-start="33.75" data-duration="7.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="ways" class="scene" data-composition-id="ways" data-composition-src="compositions/ways.html" data-start="41.25" data-duration="9.375" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="endcard" class="scene" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="50.625" data-duration="3.75" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- HeyGen 39a872d9, 128 BPM, bars at 0.005 + 1.875 n in the file: intro bars 0-7, drop 8-14, break 15, drop 16-22, end hit 23.
+           The film plays bars 0-22 straight through, repeats bars 19-22, then the end hit and its tail. -->
+      <audio id="music-1" src="assets/bgm/track2.mp3" data-start="0" data-duration="43.125" data-media-start="0.005" data-track-index="10" data-volume="1" data-fade-in="0.03" data-fade-out="0.03" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;params&quot;:{&quot;limit&quot;:-1.5}}]}"></audio>
+      <audio id="music-2" src="assets/bgm/track2.mp3" data-start="43.125" data-duration="7.5" data-media-start="35.63" data-track-index="10" data-volume="0.95" data-fade-in="0.03" data-fade-out="0.03" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;params&quot;:{&quot;limit&quot;:-1.5}}]}"></audio>
+      <audio id="music-3" src="assets/bgm/track2.mp3" data-start="50.625" data-duration="3.75" data-media-start="43.13" data-track-index="10" data-volume="1" data-fade-in="0.03" data-fade-out="1.0" data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;limiter&quot;,&quot;id&quot;:&quot;lim&quot;,&quot;params&quot;:{&quot;limit&quot;:-1.5}}]}"></audio>
+      <!-- sounds on actions -->
+      <audio id="sfx-paper" src="assets/sfx/paper.mp3" data-start="2.2" data-duration="0.4" data-track-index="11" data-volume="3.9"></audio>
+      <audio id="sfx-pop1" src="assets/sfx/pop.mp3" data-start="6.0" data-duration="0.6" data-track-index="13" data-volume="0.5"></audio>
+      <audio id="sfx-pop2" src="assets/sfx/pop.mp3" data-start="6.47" data-duration="0.6" data-track-index="13" data-volume="0.45"></audio>
+      <audio id="sfx-impact" src="assets/sfx/impact.mp3" data-start="14.944" data-duration="2.1" data-track-index="12" data-volume="0.3"></audio>
+      <audio id="sfx-paper2" src="assets/sfx/paper.mp3" data-start="19.69" data-duration="0.4" data-track-index="11" data-volume="3.9"></audio>
+      <audio id="sfx-whoosh1" src="assets/sfx/whoosh.mp3" data-start="20.56" data-duration="0.6" data-track-index="14" data-volume="0.45"></audio>
+      <audio id="sfx-whoosh2" src="assets/sfx/whoosh.mp3" data-start="24.28" data-duration="0.6" data-track-index="14" data-volume="0.45"></audio>
+      <audio id="sfx-whoosh3" src="assets/sfx/whoosh.mp3" data-start="28.03" data-duration="0.6" data-track-index="14" data-volume="0.4"></audio>
+      <audio id="sfx-click2" src="assets/sfx/click.mp3" data-start="34.65" data-duration="0.4" data-track-index="15" data-volume="0.9"></audio>
+      <audio id="sfx-click3" src="assets/sfx/click.mp3" data-start="38.0" data-duration="0.4" data-track-index="15" data-volume="0.9"></audio>
+      <audio id="sfx-typing-rule" src="assets/sfx/typing.mp3" data-start="38.02" data-duration="0.75" data-track-index="16" data-volume="0.6"></audio>
+      <audio id="sfx-click4" src="assets/sfx/click.mp3" data-start="38.96" data-duration="0.4" data-track-index="15" data-volume="0.9"></audio>
+      <audio id="sfx-typing" src="assets/sfx/typing.mp3" data-start="41.45" data-duration="0.75" data-track-index="15" data-volume="0.6"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].to({}, { duration: 54.375 }, 0);
+    </script>
+  </body>
+</html>

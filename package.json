@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "watch": "node --env-file=.env src/watch.ts",
-    "check": "node src/rules.check.ts",
+    "check": "node src/rules.check.ts && node src/decide.check.ts && node src/morpho.check.ts && node src/telegram.check.ts && node src/kite.check.ts && node src/api.check.ts",
     "serve": "node --env-file=.env src/server.ts",
     "serve:pages": "WATCH=0 node src/server.ts"
   },

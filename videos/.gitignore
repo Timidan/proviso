@@ -4,3 +4,12 @@ promo/.waveform-cache/
 # Music and sound effects stay out of the public repo; their licences don't cover redistribution.
 promo/assets/bgm/
 promo/assets/sfx/
+promo/.media/audio/sfx/
+promo/renders/
+
+# The project-to-graph film: licensed audio, local media cache, renders and tool state stay out.
+graph/assets/bgm/
+graph/assets/sfx/
+graph/.media/
+graph/.hyperframes/
+graph/renders/

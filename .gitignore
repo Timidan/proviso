@@ -10,3 +10,15 @@ docs/submission.md
 data/record.jsonl
 data/texts.jsonl
 .claude/
+docs/x-posts.md
+
+data/kpass
+
+# Planning and review notes stay local.
+docs/plan-unknown-tokens.md
+videos/promo/REVIEW.md
+videos/promo/SPEC.md
+videos/promo/STORYLINES.md
+videos/promo/.media/
+videos/graph/CLAUDE.md
+videos/graph/build.py.bak
